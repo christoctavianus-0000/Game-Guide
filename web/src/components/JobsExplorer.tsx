@@ -27,6 +27,8 @@ export function JobsExplorer({ jobs }: { jobs: Bd2JobRecord[] }) {
       if (!q) return true;
       const hay = [
         job.name,
+        job.jpName,
+        job.romaji,
         job.role,
         job.asteriskHolder,
         job.unlockChapter,
@@ -123,9 +125,16 @@ export function JobsExplorer({ jobs }: { jobs: Bd2JobRecord[] }) {
               />
               <div style={{ minWidth: 0, flex: 1 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
-                  <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.18rem', fontWeight: 700 }}>
-                    {job.name}
-                  </h2>
+                  <div>
+                    <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.18rem', fontWeight: 700 }}>
+                      {job.name}
+                    </h2>
+                    {job.jpName && (
+                      <p style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+                        {job.jpName} {job.romaji ? `(${job.romaji})` : ''}
+                      </p>
+                    )}
+                  </div>
                   <span className="role-badge">{job.role}</span>
                 </div>
                 <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>

@@ -39,6 +39,7 @@
           </div>
           <div class="card-title-group">
             <h3 class="card-title">${window.BD2.escapeHtml(job.name)}</h3>
+            ${job.jpName ? `<div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 0.1rem;">${window.BD2.escapeHtml(job.jpName)}${job.romaji ? ` (${window.BD2.escapeHtml(job.romaji)})` : ''}</div>` : ''}
             <div class="card-meta">
               <span class="card-badge">${window.BD2.escapeHtml(job.role || 'Specialist')}</span>
               <span>${window.BD2.escapeHtml(chapterText)}</span>
@@ -111,9 +112,13 @@
       .filter((a) => a.job === job.name || a.job === job.id)
       .sort((a, b) => (a.level || 0) - (b.level || 0));
 
+    const jpMap = new Map((job.jpCurve || []).map((step) => [Number(step.level), step]));
+    const jpToMaster = (job.jpToMaster ?? 7828).toLocaleString();
+    const jpToLegend = (job.jpToLegend ?? 12308).toLocaleString();
+
     let rowsHtml = '';
     if (jobAbilities.length === 0) {
-      rowsHtml = `<tr><td colspan="5" style="text-align: center; padding: 2rem;">No abilities found for this job.</td></tr>`;
+      rowsHtml = `<tr><td colspan="7" style="text-align: center; padding: 2rem;">No abilities found for this job.</td></tr>`;
     } else {
       rowsHtml = jobAbilities.map((a) => {
         const typeBadge = a.type === 'Support'
@@ -121,17 +126,26 @@
           : '<span class="card-badge" style="color: var(--crystal-sky);">Command</span>';
 
         const cost = a.cost || '—';
+        const jpStep = jpMap.get(Number(a.level));
+        const jpReq = jpStep ? Number(jpStep.jpRequired).toLocaleString() : '—';
+        const jpTotal = jpStep ? Number(jpStep.cumulativeJp).toLocaleString() : '—';
         return `
           <tr>
             <td style="font-weight: 600; color: var(--text-crystal); width: 60px;">Lv. ${window.BD2.escapeHtml(a.level)}</td>
             <td class="table-title-cell">${window.BD2.escapeHtml(a.name)}</td>
             <td>${typeBadge}</td>
             <td style="font-family: var(--font-mono); font-size: 0.85rem;">${window.BD2.escapeHtml(cost)}</td>
+            <td style="font-family: var(--font-mono); font-size: 0.82rem; color: var(--asterisk-gold);">${window.BD2.escapeHtml(jpReq)}</td>
+            <td style="font-family: var(--font-mono); font-size: 0.82rem; color: var(--text-muted);">${window.BD2.escapeHtml(jpTotal)}</td>
             <td style="font-size: 0.85rem;">${window.BD2.escapeHtml(a.effect || '—')}</td>
           </tr>
         `;
       }).join('');
     }
+
+    const jpSubtitle = job.jpName
+      ? `${window.BD2.escapeHtml(job.jpName)}${job.romaji ? ` (${window.BD2.escapeHtml(job.romaji)})` : ''} &bull; `
+      : '';
 
     return `
       <header class="modal-header">
@@ -140,13 +154,19 @@
           <div>
             <h2 id="modal-title" class="modal-title">${window.BD2.escapeHtml(job.name)} Abilities</h2>
             <p style="font-size: 0.85rem; color: var(--text-muted);">
-              Role: <strong>${window.BD2.escapeHtml(job.role || 'Specialist')}</strong> &bull; 
+              ${jpSubtitle}Role: <strong>${window.BD2.escapeHtml(job.role || 'Specialist')}</strong> &bull; 
               ${window.BD2.escapeHtml(job.asteriskHolder ? 'Holder: ' + job.asteriskHolder : 'Default')}
             </p>
           </div>
         </div>
       </header>
       <div class="modal-body">
+        <div style="background: var(--bg-surface-elevated); padding: 0.65rem 0.9rem; border-radius: 8px; border: 1px solid var(--border-subtle); margin-bottom: 0.85rem; font-size: 0.82rem; color: var(--text-secondary);">
+          <strong style="color: var(--asterisk-gold);">JP Progression:</strong>
+          Master (Lv. 12): <strong style="color: var(--text-primary);">${window.BD2.escapeHtml(jpToMaster)} JP</strong> &bull;
+          Legendary (Lv. 15): <strong style="color: var(--text-primary);">${window.BD2.escapeHtml(jpToLegend)} JP</strong> &bull;
+          <span>Excess JP earned at Lv. 12 carries over after Halls of Tribulation.</span>
+        </div>
         <div class="table-wrap">
           <table class="codex-table" aria-label="${window.BD2.escapeHtml(job.name)} abilities list">
             <thead>
@@ -155,6 +175,8 @@
                 <th>Ability Name</th>
                 <th>Type</th>
                 <th>Cost</th>
+                <th>JP Needed</th>
+                <th>Total JP</th>
                 <th>Effect</th>
               </tr>
             </thead>
@@ -183,10 +205,12 @@
       // Search query
       if (q) {
         const matchesName = job.name.toLowerCase().includes(q);
+        const matchesJp = (job.jpName || '').toLowerCase().includes(q);
+        const matchesRomaji = (job.romaji || '').toLowerCase().includes(q);
         const matchesHolder = (job.asteriskHolder || '').toLowerCase().includes(q);
         const matchesSpec1 = (job.specialty1 || '').toLowerCase().includes(q);
         const matchesSpec2 = (job.specialty2 || '').toLowerCase().includes(q);
-        if (!matchesName && !matchesHolder && !matchesSpec1 && !matchesSpec2) {
+        if (!matchesName && !matchesJp && !matchesRomaji && !matchesHolder && !matchesSpec1 && !matchesSpec2) {
           return false;
         }
       }

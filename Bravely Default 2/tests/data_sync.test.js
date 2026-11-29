@@ -16,7 +16,8 @@ const DATASETS = [
   { name: 'enemyData', globalVar: 'enemyData' },
   { name: 'questData', globalVar: 'questData' },
   { name: 'shopData', globalVar: 'shopData' },
-  { name: 'bndCardData', globalVar: 'bndCardData' }
+  { name: 'bndCardData', globalVar: 'bndCardData' },
+  { name: 'bndOpponentData', globalVar: 'bndOpponentData' }
 ];
 
 describe('Data Twin Synchronization (.json <-> .js)', () => {

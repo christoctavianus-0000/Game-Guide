@@ -105,6 +105,39 @@
     return clean.map((item) => `<span class="card-badge" style="font-size: 0.75rem; margin-right: 0.25rem; margin-bottom: 0.25rem;">${window.BD2.escapeHtml(item)}</span>`).join('');
   }
 
+  function renderSpawnMiniMap(spawnCoords) {
+    if (!spawnCoords) return '';
+    const px = Math.max(8, Math.min(92, Number(spawnCoords.x) || 50));
+    const py = Math.max(8, Math.min(92, Number(spawnCoords.y) || 50));
+
+    return `
+      <div style="background: var(--bg-surface-elevated); padding: 1rem; border-radius: 8px; border: 1px solid var(--border-subtle); margin-bottom: 1rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+        <svg viewBox="0 0 100 100" width="96" height="96" role="img" aria-label="${window.BD2.escapeHtml(spawnCoords.region)} spawn radar for ${window.BD2.escapeHtml(spawnCoords.sector)}" style="flex-shrink: 0; border-radius: 8px; border: 1px solid var(--border-card); background: var(--bg-abyss);">
+          <line x1="50" y1="6" x2="50" y2="94" stroke="currentColor" stroke-opacity="0.18" stroke-dasharray="2 2" />
+          <line x1="6" y1="50" x2="94" y2="50" stroke="currentColor" stroke-opacity="0.18" stroke-dasharray="2 2" />
+          <rect x="6" y="6" width="88" height="88" rx="6" fill="none" stroke="currentColor" stroke-opacity="0.22" />
+          <text x="50" y="15" text-anchor="middle" font-size="8" fill="currentColor" opacity="0.6">N</text>
+          <text x="50" y="92" text-anchor="middle" font-size="8" fill="currentColor" opacity="0.6">S</text>
+          <text x="12" y="53" text-anchor="middle" font-size="8" fill="currentColor" opacity="0.6">W</text>
+          <text x="88" y="53" text-anchor="middle" font-size="8" fill="currentColor" opacity="0.6">E</text>
+          <circle cx="${window.BD2.escapeHtml(px)}" cy="${window.BD2.escapeHtml(py)}" r="9" fill="#fbbf24" fill-opacity="0.24" />
+          <circle cx="${window.BD2.escapeHtml(px)}" cy="${window.BD2.escapeHtml(py)}" r="4.5" fill="#fbbf24" stroke="#ffffff" stroke-width="1.5" />
+        </svg>
+        <div style="flex: 1; min-width: 190px; font-size: 0.85rem;">
+          <div style="font-weight: 600; color: var(--asterisk-gold); margin-bottom: 0.25rem;">
+            Overworld Spawn Pin &bull; ${window.BD2.escapeHtml(spawnCoords.region)} (${window.BD2.escapeHtml(spawnCoords.sector)})
+          </div>
+          <div style="color: var(--text-crystal); margin-bottom: 0.25rem;">
+            <strong>Landmark:</strong> ${window.BD2.escapeHtml(spawnCoords.landmark)}
+          </div>
+          <p style="margin: 0; color: var(--text-secondary); line-height: 1.45;">
+            ${window.BD2.escapeHtml(spawnCoords.directions)}
+          </p>
+        </div>
+      </div>
+    `;
+  }
+
   function renderModalEnemy(enemy) {
     const stats = enemy.stats || {};
     const cls = getEnemyClassification(enemy);
@@ -188,6 +221,8 @@
           <div>${window.BD2.escapeHtml(enemy.notes)}</div>
         </div>` : ''}
 
+        ${renderSpawnMiniMap(enemy.spawnCoords)}
+
         <div style="font-size: 0.85rem; color: var(--text-muted);">
           <strong>Encounter Locations:</strong> ${window.BD2.escapeHtml(enemy.location || 'Excillant Overworld / Dungeons')}
         </div>
@@ -232,6 +267,7 @@
 
           <div style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4;">
             <div><strong>Location:</strong> ${window.BD2.escapeHtml(enemy.location || 'Excillant')}</div>
+            ${enemy.spawnCoords ? `<div style="margin-top: 0.2rem; color: var(--asterisk-gold);">Spawn Pin: ${window.BD2.escapeHtml(enemy.spawnCoords.region)} (${window.BD2.escapeHtml(enemy.spawnCoords.sector)})</div>` : ''}
           </div>
         </div>
 
@@ -279,7 +315,10 @@
         const matchesWeak = (e.weaknesses || []).some((w) => w.toLowerCase().includes(q));
         const matchesDrops = (e.drops || []).some((d) => d && d.toLowerCase().includes(q));
         const matchesSteals = (e.steals || []).some((s) => s && s.toLowerCase().includes(q));
-        if (!matchesName && !matchesFamily && !matchesLoc && !matchesChapter && !matchesNotes && !matchesWeak && !matchesDrops && !matchesSteals) {
+        const matchesSpawn = e.spawnCoords
+          ? `${e.spawnCoords.region} ${e.spawnCoords.sector} ${e.spawnCoords.landmark}`.toLowerCase().includes(q)
+          : false;
+        if (!matchesName && !matchesFamily && !matchesLoc && !matchesChapter && !matchesNotes && !matchesWeak && !matchesDrops && !matchesSteals && !matchesSpawn) {
           return false;
         }
       }

@@ -131,6 +131,17 @@
       </div>
     </section>
 
+    <!-- Key B 'n' D Opponents & Decks -->
+    <details class="filter-card" id="opponents-section" style="margin-bottom: 1.5rem;">
+      <summary style="cursor: pointer; font-weight: 700; color: var(--asterisk-gold); font-size: 1rem;">
+        Key B 'n' D Opponents, Locations &amp; Signature Decks (12 Featured NPCs)
+      </summary>
+      <p style="font-size: 0.86rem; color: var(--text-secondary); margin: 0.55rem 0 1rem;">
+        Click any reward or signature card badge below to filter the card gallery for that card.
+      </p>
+      <section class="card-grid" id="opponents-container" aria-label="B 'n' D NPC opponents"></section>
+    </details>
+
     <!-- Card Grid -->
     <section class="card-grid bnd-card-grid" id="cards-container" aria-label="B 'n' D cards">
       <!-- Injected via bndApp.js -->
@@ -153,6 +164,7 @@
   <!-- Data & Logic -->
   <script src="utils.js"></script>
   <script src="bndCardData.js"></script>
+  <script src="bndOpponentData.js"></script>
   <script src="bndApp.js"></script>
 </body>
 </html>

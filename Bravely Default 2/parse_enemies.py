@@ -349,6 +349,14 @@ WORLD_BOSSES = [
         'isBoss': True,
         'chapter': 'Prologue+',
         'location': 'Northern Grasslands (North of Halcyonia)',
+        'spawnCoords': {
+            'region': 'Halcyonia',
+            'sector': 'N · Hydrangea Approach',
+            'x': 46,
+            'y': 20,
+            'landmark': 'Riverbank west of Hydrangea Hills',
+            'directions': 'Head north from Halcyonia along the river until just west of the Hydrangea Hills entrance.'
+        },
         'level': 25,
         'hp': '32,480',
         'weaknesses': ['Dagger', 'Sword', 'Lightning'],
@@ -364,6 +372,14 @@ WORLD_BOSSES = [
         'isBoss': True,
         'chapter': 'Prologue+',
         'location': 'Southern Beach (South of Halcyonia)',
+        'spawnCoords': {
+            'region': 'Halcyonia',
+            'sector': 'S · Isolated Beach',
+            'x': 52,
+            'y': 86,
+            'landmark': 'Southernmost sandy cove',
+            'directions': 'Follow the Halcyonia shoreline south all the way to the isolated sandy spit at the bottom of the map.'
+        },
         'level': 35,
         'hp': '58,200',
         'weaknesses': ['Sword', 'Spear', 'Lightning'],
@@ -379,6 +395,14 @@ WORLD_BOSSES = [
         'isBoss': True,
         'chapter': 'Prologue+',
         'location': 'Northeastern Woods (Near Halcyonia)',
+        'spawnCoords': {
+            'region': 'Halcyonia',
+            'sector': 'NE · Eastern Woods',
+            'x': 82,
+            'y': 30,
+            'landmark': 'East of Halcyonia flower fields',
+            'directions': 'Travel northeast past the flower fields to the far eastern edge of the Halcyonia overworld.'
+        },
         'level': 30,
         'hp': '46,300',
         'weaknesses': ['Axe', 'Fire', 'Dark'],
@@ -393,7 +417,15 @@ WORLD_BOSSES = [
         'family': 'Aquatic',
         'isBoss': True,
         'chapter': 'Chapter 1+',
-        'location': 'Savalon Desert Dunes',
+        'location': 'Savalon Secret Oasis (North Exit of Savalon Waterways)',
+        'spawnCoords': {
+            'region': 'Savalon',
+            'sector': 'N · Secret Oasis',
+            'x': 50,
+            'y': 18,
+            'landmark': 'North exit of Savalon Waterways',
+            'directions': 'Enter the Savalon Waterways/Sewers dungeon and take the northernmost exit out to a secluded desert oasis.'
+        },
         'level': 42,
         'hp': '76,500',
         'weaknesses': ['Bow', 'Water'],
@@ -407,8 +439,16 @@ WORLD_BOSSES = [
         'name': 'Nightmare',
         'family': 'Undead',
         'isBoss': True,
-        'chapter': 'Chapter 2+',
-        'location': 'Wiswald Woods (Near Treetop Path)',
+        'chapter': 'Chapter 1+',
+        'location': 'Southeastern Savalon Desert (Dead-End Dunes)',
+        'spawnCoords': {
+            'region': 'Savalon',
+            'sector': 'SE · Desert Dead-End',
+            'x': 80,
+            'y': 78,
+            'landmark': 'Southeastern desert rim',
+            'directions': 'Cross the dunes southeast of Savalon to the rocky dead-end corner at the edge of the desert map.'
+        },
         'level': 45,
         'hp': '88,900',
         'weaknesses': ['Sword', 'Light'],
@@ -424,6 +464,14 @@ WORLD_BOSSES = [
         'isBoss': True,
         'chapter': 'Chapter 3+',
         'location': 'Frosty Peaks (Near Rimedhal)',
+        'spawnCoords': {
+            'region': 'Rimedhal',
+            'sector': 'W · Snowy Alcove',
+            'x': 20,
+            'y': 48,
+            'landmark': 'Western mountain alcove near Rimedhal',
+            'directions': 'Exit Rimedhal and hug the western snowy cliffside to find the secluded mountain alcove.'
+        },
         'level': 55,
         'hp': '112,400',
         'weaknesses': ['Spear', 'Light'],
@@ -437,8 +485,16 @@ WORLD_BOSSES = [
         'name': 'Baal',
         'family': 'Demon',
         'isBoss': True,
-        'chapter': 'Chapter 4+',
-        'location': 'Wastelands of Holograd',
+        'chapter': 'Chapter 2+',
+        'location': 'Northwestern Wiswald Woods (Deep Forest Clearing)',
+        'spawnCoords': {
+            'region': 'Wiswald',
+            'sector': 'NW · Deep Woods',
+            'x': 22,
+            'y': 24,
+            'landmark': 'Northwestern Wiswald forest clearing',
+            'directions': 'Navigate northwest from Wiswald into the dense forest paths along the upper-left edge of the region.'
+        },
         'level': 60,
         'hp': '138,000',
         'weaknesses': ['Sword', 'Light', 'Lightning'],
@@ -446,13 +502,17 @@ WORLD_BOSSES = [
         'immunities': ['All standard ailments'],
         'drops': ['Demon Armor', 'Chaos Blade'],
         'steals': ['Chaos Blade', 'Megalixir'],
-        'notes': 'Fearsome war demon roaming the volcanic plains outside Holograd fortress.'
+        'notes': 'Fearsome war demon roaming the deep woods outside Wiswald.'
     }
 ]
 
 def main():
-    print("Fetching Bravely Default II enemies wiki...")
-    wikitext = fetch_wikitext('Bravely_Default_II_enemies')
+    wikitext = ''
+    if os.environ.get('BD2_REFETCH_WIKI') or not os.path.exists(OUTPUT_JSON):
+        print("Fetching Bravely Default II enemies wiki...")
+        wikitext = fetch_wikitext('Bravely_Default_II_enemies')
+    else:
+        print("Using cached regular monsters from enemyData.json (set BD2_REFETCH_WIKI=1 to refetch)...")
     
     enemies = []
 
@@ -488,6 +548,7 @@ def main():
             'isAsteriskHolder': False,
             'chapter': wb['chapter'],
             'location': wb['location'],
+            'spawnCoords': wb['spawnCoords'],
             'level': wb['level'],
             'hp': wb['hp'],
             'weaknesses': wb['weaknesses'],

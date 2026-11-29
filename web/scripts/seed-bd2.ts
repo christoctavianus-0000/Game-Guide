@@ -64,6 +64,7 @@ export function buildBd2Entities(): SeedEntityRow[] {
   const quests = readJsonArray('questData.json');
   const shops = readJsonArray('shopData.json');
   const bndCards = readJsonArray('bndCardData.json');
+  const bndOpponents = readJsonArray('bndOpponentData.json');
 
   const rows: SeedEntityRow[] = [];
 
@@ -80,6 +81,8 @@ export function buildBd2Entities(): SeedEntityRow[] {
       summary: asString(job.description) || `${asString(job.role)} · ${asString(job.unlockChapter)}`,
       searchText: joinTokens([
         name,
+        job.jpName,
+        job.romaji,
         job.role,
         job.asteriskHolder,
         job.unlockChapter,
@@ -126,6 +129,7 @@ export function buildBd2Entities(): SeedEntityRow[] {
   for (const enemy of enemies) {
     const slug = asString(enemy.id);
     const name = asString(enemy.name);
+    const spawnCoords = enemy.spawnCoords as AnyRecord | undefined;
     rows.push({
       id: `bd2:enemy:${slug}`,
       gameSlug: 'bd2',
@@ -140,6 +144,10 @@ export function buildBd2Entities(): SeedEntityRow[] {
         enemy.family,
         enemy.chapter,
         enemy.location,
+        spawnCoords?.region,
+        spawnCoords?.sector,
+        spawnCoords?.landmark,
+        spawnCoords?.directions,
         enemy.weaknesses,
         enemy.drops,
         enemy.steals,
@@ -195,8 +203,24 @@ export function buildBd2Entities(): SeedEntityRow[] {
       name,
       category: asString(card.classification, 'Monster'),
       summary: `★${asString(card.tier, '1')} ${asString(card.classification)} (${asString(card.family)}) — ${asString(card.effect)}`,
-      searchText: joinTokens([name, card.index, card.classification, card.family, card.effect]),
+      searchText: joinTokens([name, card.index, card.classification, card.family, card.effect, card.opponent, card.region, card.rank]),
       data: card,
+    });
+  }
+
+  for (const opp of bndOpponents) {
+    const slug = asString(opp.id);
+    const name = asString(opp.name);
+    rows.push({
+      id: `bd2:bnd_opponent:${slug}`,
+      gameSlug: 'bd2',
+      kind: 'bnd_opponent',
+      slug,
+      name,
+      category: asString(opp.rank, 'Rank C'),
+      summary: `${asString(opp.region)} (${asString(opp.location)}) — ${asString(opp.deckTheme)}`,
+      searchText: joinTokens([name, opp.region, opp.location, opp.rank, opp.deckTheme, opp.signatureCards, opp.rewardCards, opp.strategyTip]),
+      data: opp,
     });
   }
 

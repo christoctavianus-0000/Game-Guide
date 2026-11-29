@@ -4,9 +4,18 @@ import { and, asc, desc, eq, ilike, inArray, or } from 'drizzle-orm';
 import { getDb } from '@/db';
 import { buildVotes, builds, entities, user } from '@/db/schema';
 
+export interface Bd2JobJpCurveStep {
+  level: number;
+  jpRequired: number;
+  cumulativeJp: number;
+  milestone?: string;
+}
+
 export interface Bd2JobRecord {
   id: string;
   name: string;
+  jpName?: string;
+  romaji?: string;
   role: string;
   unlockChapter: string;
   unlockLocation?: string;
@@ -15,6 +24,9 @@ export interface Bd2JobRecord {
   specialty1?: string;
   specialty2?: string;
   aptitudes: Record<string, string>;
+  jpToMaster?: number;
+  jpToLegend?: number;
+  jpCurve?: Bd2JobJpCurveStep[];
   description: string;
   notes?: string;
 }
@@ -60,6 +72,15 @@ export interface Bd2EquipmentRecord {
   effect?: string;
 }
 
+export interface Bd2EnemySpawnCoords {
+  region: string;
+  sector: string;
+  x: number;
+  y: number;
+  landmark: string;
+  directions: string;
+}
+
 export interface Bd2EnemyRecord {
   id: string;
   name: string;
@@ -69,6 +90,7 @@ export interface Bd2EnemyRecord {
   isAsteriskHolder?: boolean;
   chapter?: string;
   location?: string;
+  spawnCoords?: Bd2EnemySpawnCoords;
   level?: number | string;
   hp?: string | number;
   weaknesses?: string[];
@@ -123,8 +145,23 @@ export interface Bd2BndCardRecord {
   family?: string;
   tier: number;
   effect: string;
+  opponent?: string;
+  region?: string;
+  rank?: string;
   image?: string;
   localFallback?: string;
+}
+
+export interface Bd2BndOpponentRecord {
+  id: string;
+  name: string;
+  region: string;
+  location: string;
+  rank: string;
+  deckTheme: string;
+  signatureCards: string[];
+  rewardCards: string[];
+  strategyTip: string;
 }
 
 export interface Bd2Stats {
@@ -307,6 +344,10 @@ export async function getBd2Shops(): Promise<Bd2ShopRecord[]> {
 export async function getBd2BndCards(): Promise<Bd2BndCardRecord[]> {
   const list = await loadEntitiesByKind<Bd2BndCardRecord>('bnd_card', 'bndCardData.json');
   return list.sort((a, b) => String(a.index ?? '').localeCompare(String(b.index ?? '')));
+}
+
+export async function getBd2BndOpponents(): Promise<Bd2BndOpponentRecord[]> {
+  return loadEntitiesByKind<Bd2BndOpponentRecord>('bnd_opponent', 'bndOpponentData.json');
 }
 
 export async function getBd2JobBySlug(slug: string): Promise<Bd2JobRecord | null> {

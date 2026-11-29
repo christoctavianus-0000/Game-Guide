@@ -96,6 +96,51 @@ JOB_DESCRIPTIONS = {
     'Bravebearer': 'The legendary secret job passed down by Sir Sloan, manipulating Brave Points (BP) directly and commanding the flow of battle.',
 }
 
+OFFICIAL_JP_NAMES = {
+    'Freelancer': ('すっぴん', 'Suppin'),
+    'Black Mage': ('黒魔道士', 'Kuro Madōshi'),
+    'White Mage': ('白魔道士', 'Shiro Madōshi'),
+    'Vanguard': ('ヴァンガード', 'Vangādo'),
+    'Monk': ('モンク', 'Monku'),
+    'Bard': ('吟遊詩人', 'Ginyū Shijin'),
+    'Beastmaster': ('魔獣使い', 'Majū Tsukai'),
+    'Thief': ('シーフ', 'Shīfu'),
+    'Gambler': ('ギャンブラー', 'Gyanburā'),
+    'Berserker': ('ベルセルク', 'Beruseruku'),
+    'Red Mage': ('赤魔道士', 'Aka Madōshi'),
+    'Ranger': ('狩人', 'Kariudo'),
+    'Shieldmaster': ('シールドマスター', 'Shīrudo Masutā'),
+    'Pictomancer': ('ピクトマンサー', 'Pikutomansā'),
+    'Dragoon': ('竜騎士', 'Ryūkishi'),
+    'Spiritmaster': ('導師', 'Dōshi'),
+    'Swordmaster': ('ソードマスター', 'Sōdomasutā'),
+    'Oracle': ('オラクル', 'Orakuru'),
+    'Salve-Maker': ('薬師', 'Yakushi'),
+    'Arcanist': ('魔人', 'Majin'),
+    'Bastion': ('ジャッジメント', 'Jajjimento'),
+    'Phantom': ('ファントム', 'Fantomu'),
+    'Hellblade': ('魔剣士', 'Makenshi'),
+    'Bravebearer': ('ブレイブ', 'Bureibu'),
+}
+
+OFFICIAL_JP_CURVE = [
+    {'level': 1, 'jpRequired': 0, 'cumulativeJp': 0, 'milestone': 'Specialty 1'},
+    {'level': 2, 'jpRequired': 32, 'cumulativeJp': 32},
+    {'level': 3, 'jpRequired': 91, 'cumulativeJp': 123},
+    {'level': 4, 'jpRequired': 204, 'cumulativeJp': 327},
+    {'level': 5, 'jpRequired': 377, 'cumulativeJp': 704},
+    {'level': 6, 'jpRequired': 624, 'cumulativeJp': 1328},
+    {'level': 7, 'jpRequired': 728, 'cumulativeJp': 2056},
+    {'level': 8, 'jpRequired': 780, 'cumulativeJp': 2836},
+    {'level': 9, 'jpRequired': 832, 'cumulativeJp': 3668},
+    {'level': 10, 'jpRequired': 884, 'cumulativeJp': 4552},
+    {'level': 11, 'jpRequired': 1336, 'cumulativeJp': 5888},
+    {'level': 12, 'jpRequired': 1940, 'cumulativeJp': 7828, 'milestone': 'Master · Specialty 2'},
+    {'level': 13, 'jpRequired': 1100, 'cumulativeJp': 8928, 'milestone': 'Halls of Tribulation'},
+    {'level': 14, 'jpRequired': 1560, 'cumulativeJp': 10488, 'milestone': 'Halls of Tribulation'},
+    {'level': 15, 'jpRequired': 1820, 'cumulativeJp': 12308, 'milestone': 'Legendary'},
+]
+
 def to_slug(name):
     return re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-')
 
@@ -166,9 +211,13 @@ def main():
                 'Bravebearer': 'Specialist',
             }
 
+            jp_name, romaji = OFFICIAL_JP_NAMES.get(name, ('', ''))
+
             jobs.append({
                 'id': slug,
                 'name': name,
+                'jpName': jp_name,
+                'romaji': romaji,
                 'role': JOB_ROLES.get(name, 'Specialist'),
                 'unlockChapter': row.get('unlock_chapter', '').strip() or 'Prologue',
                 'chapterUnlocked': row.get('unlock_chapter', '').strip() or 'Prologue',
@@ -178,6 +227,9 @@ def main():
                 'specialty1': traits[0] if len(traits) > 0 else '—',
                 'specialty2': traits[1] if len(traits) > 1 else None,
                 'aptitudes': aptitudes,
+                'jpToMaster': 7828,
+                'jpToLegend': 12308,
+                'jpCurve': OFFICIAL_JP_CURVE,
                 'description': JOB_DESCRIPTIONS.get(name, f"The {name} job in Bravely Default II."),
                 'notes': notes,
                 'icon': f"assets/jobs/{slug}.png",

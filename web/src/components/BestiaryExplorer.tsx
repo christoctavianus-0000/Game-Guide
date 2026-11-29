@@ -34,6 +34,10 @@ export function BestiaryExplorer({
         enemy.classification,
         enemy.family,
         enemy.location,
+        enemy.spawnCoords?.region,
+        enemy.spawnCoords?.sector,
+        enemy.spawnCoords?.landmark,
+        enemy.spawnCoords?.directions,
         enemy.chapter,
         ...(enemy.weaknesses ?? []),
         ...(enemy.drops ?? []),
@@ -144,6 +148,64 @@ export function BestiaryExplorer({
                 <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                   Location: {enemy.location}
                 </p>
+              )}
+
+              {enemy.spawnCoords && (
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.75rem',
+                    padding: '0.6rem',
+                    borderRadius: '8px',
+                    background: 'var(--bg-surface-elevated)',
+                    border: '1px solid var(--border-subtle)',
+                  }}
+                >
+                  <svg
+                    viewBox="0 0 100 100"
+                    width={64}
+                    height={64}
+                    role="img"
+                    aria-label={`${enemy.spawnCoords.region} spawn radar at ${enemy.spawnCoords.sector}`}
+                    style={{
+                      flexShrink: 0,
+                      borderRadius: '6px',
+                      border: '1px solid var(--border-card)',
+                      background: 'var(--bg-abyss)',
+                    }}
+                  >
+                    <line x1="50" y1="6" x2="50" y2="94" stroke="currentColor" strokeOpacity="0.18" strokeDasharray="2 2" />
+                    <line x1="6" y1="50" x2="94" y2="50" stroke="currentColor" strokeOpacity="0.18" strokeDasharray="2 2" />
+                    <rect x="6" y="6" width="88" height="88" rx="6" fill="none" stroke="currentColor" strokeOpacity="0.22" />
+                    <text x="50" y="16" textAnchor="middle" fontSize="9" fill="currentColor" opacity="0.6">N</text>
+                    <text x="50" y="92" textAnchor="middle" fontSize="9" fill="currentColor" opacity="0.6">S</text>
+                    <text x="12" y="53" textAnchor="middle" fontSize="9" fill="currentColor" opacity="0.6">W</text>
+                    <text x="88" y="53" textAnchor="middle" fontSize="9" fill="currentColor" opacity="0.6">E</text>
+                    <circle
+                      cx={Math.max(8, Math.min(92, enemy.spawnCoords.x))}
+                      cy={Math.max(8, Math.min(92, enemy.spawnCoords.y))}
+                      r="10"
+                      fill="#fbbf24"
+                      fillOpacity="0.25"
+                    />
+                    <circle
+                      cx={Math.max(8, Math.min(92, enemy.spawnCoords.x))}
+                      cy={Math.max(8, Math.min(92, enemy.spawnCoords.y))}
+                      r="5"
+                      fill="#fbbf24"
+                      stroke="#ffffff"
+                      strokeWidth="1.5"
+                    />
+                  </svg>
+                  <div style={{ fontSize: '0.78rem', lineHeight: 1.4 }}>
+                    <div style={{ fontWeight: 700, color: 'var(--gold)' }}>
+                      {enemy.spawnCoords.region} · {enemy.spawnCoords.sector}
+                    </div>
+                    <div style={{ color: 'var(--text-primary)' }}>{enemy.spawnCoords.landmark}</div>
+                    <div style={{ color: 'var(--text-muted)', marginTop: '0.15rem' }}>{enemy.spawnCoords.directions}</div>
+                  </div>
+                </div>
               )}
 
               {enemy.weaknesses && enemy.weaknesses.length > 0 && (

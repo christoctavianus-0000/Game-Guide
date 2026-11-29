@@ -50,6 +50,9 @@ export default async function Bd2JobDetailPage({
   }
 
   const abilities = await getBd2AbilitiesByJobId(job.id);
+  const jpCurveMap = new Map((job.jpCurve ?? []).map((step) => [Number(step.level), step]));
+  const jpToMaster = (job.jpToMaster ?? 7828).toLocaleString();
+  const jpToLegend = (job.jpToLegend ?? 12308).toLocaleString();
 
   return (
     <>
@@ -76,6 +79,11 @@ export default async function Bd2JobDetailPage({
                 <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(1.6rem, 3vw, 2.2rem)' }}>
                   {job.name}
                 </h1>
+                {job.jpName && (
+                  <span style={{ fontSize: '0.92rem', color: 'var(--text-muted)' }}>
+                    {job.jpName}{job.romaji ? ` (${job.romaji})` : ''}
+                  </span>
+                )}
                 <span className="role-badge">{job.role}</span>
               </div>
               <p style={{ color: 'var(--text-secondary)', fontSize: '0.96rem', marginBottom: '0.5rem' }}>
@@ -132,9 +140,20 @@ export default async function Bd2JobDetailPage({
         </section>
 
         <section aria-label="Job ability progression">
-          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.35rem', marginBottom: '0.85rem' }}>
-            Lv. 1–15 Ability Progression ({abilities.length} Abilities)
-          </h2>
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', marginBottom: '0.85rem' }}>
+            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.35rem' }}>
+              Lv. 1–15 Ability Progression ({abilities.length} Abilities)
+            </h2>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', fontSize: '0.8rem' }}>
+              <span className="stat-pill">Master (Lv. 12): <strong>{jpToMaster} JP</strong></span>
+              <span className="stat-pill" style={{ borderColor: 'var(--border-gold)', color: 'var(--gold)' }}>
+                Legendary (Lv. 15): <strong>{jpToLegend} JP</strong>
+              </span>
+            </div>
+          </div>
+          <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: '0.75rem' }}>
+            Excess JP earned while mastered at Lv. 12 carries over once you clear a Chapter 6 Halls of Tribulation portal to unlock Lv. 13–15.
+          </p>
 
           <div className="table-wrap">
             <table className="codex-table">
@@ -144,32 +163,55 @@ export default async function Bd2JobDetailPage({
                   <th>Ability</th>
                   <th>Type</th>
                   <th>Cost</th>
+                  <th>JP Needed</th>
+                  <th>Total JP</th>
                   <th>Effect</th>
                 </tr>
               </thead>
               <tbody>
-                {abilities.map((ab) => (
-                  <tr key={ab.id} id={`ability-${ab.id}`}>
-                    <td style={{ fontFamily: 'var(--font-tech)', fontWeight: 700, whiteSpace: 'nowrap' }}>
-                      Lv. {ab.level}
-                    </td>
-                    <td style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{ab.name}</td>
-                    <td>
-                      <span
-                        className="role-badge"
-                        style={
-                          ab.type === 'Support'
-                            ? { borderColor: 'var(--border-gold)', color: 'var(--gold)', background: 'var(--gold-soft)' }
-                            : undefined
-                        }
-                      >
-                        {ab.type}
-                      </span>
-                    </td>
-                    <td style={{ whiteSpace: 'nowrap', color: 'var(--text-muted)' }}>{ab.cost || 'Free'}</td>
-                    <td style={{ color: 'var(--text-secondary)' }}>{ab.effect || ab.description || '—'}</td>
-                  </tr>
-                ))}
+                {abilities.map((ab) => {
+                  const jpStep = jpCurveMap.get(Number(ab.level));
+                  return (
+                    <tr key={ab.id} id={`ability-${ab.id}`}>
+                      <td style={{ fontFamily: 'var(--font-tech)', fontWeight: 700, whiteSpace: 'nowrap' }}>
+                        Lv. {ab.level}
+                        {jpStep?.milestone && (
+                          <span
+                            style={{
+                              display: 'block',
+                              fontSize: '0.68rem',
+                              fontWeight: 500,
+                              color: ab.level >= 12 ? 'var(--gold)' : 'var(--crystal)',
+                            }}
+                          >
+                            {jpStep.milestone}
+                          </span>
+                        )}
+                      </td>
+                      <td style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{ab.name}</td>
+                      <td>
+                        <span
+                          className="role-badge"
+                          style={
+                            ab.type === 'Support'
+                              ? { borderColor: 'var(--border-gold)', color: 'var(--gold)', background: 'var(--gold-soft)' }
+                              : undefined
+                          }
+                        >
+                          {ab.type}
+                        </span>
+                      </td>
+                      <td style={{ whiteSpace: 'nowrap', color: 'var(--text-muted)' }}>{ab.cost || 'Free'}</td>
+                      <td style={{ whiteSpace: 'nowrap', fontFamily: 'var(--font-mono)', fontSize: '0.84rem', color: 'var(--gold)' }}>
+                        {jpStep ? jpStep.jpRequired.toLocaleString() : '—'}
+                      </td>
+                      <td style={{ whiteSpace: 'nowrap', fontFamily: 'var(--font-mono)', fontSize: '0.84rem', color: 'var(--text-muted)' }}>
+                        {jpStep ? jpStep.cumulativeJp.toLocaleString() : '—'}
+                      </td>
+                      <td style={{ color: 'var(--text-secondary)' }}>{ab.effect || ab.description || '—'}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

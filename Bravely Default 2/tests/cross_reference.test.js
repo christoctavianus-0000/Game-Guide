@@ -20,6 +20,7 @@ describe('Cross-Reference Integrity', () => {
   const shops = loadJson('shopData.json');
   const quests = loadJson('questData.json');
   const cards = loadJson('bndCardData.json');
+  const opponents = loadJson('bndOpponentData.json');
 
   test('All 24 asterisk jobs are loaded with required attributes', () => {
     assert.equal(jobs.length, 24);
@@ -155,6 +156,51 @@ describe('Cross-Reference Integrity', () => {
       assert.ok(c.name, 'Card missing name');
       assert.ok(validClass.has(c.classification), `Card ${c.name} has invalid classification: ${c.classification}`);
       assert.ok(c.family, `Card ${c.name} missing family`);
+      assert.ok(c.region, `Card ${c.name} missing region`);
+      assert.ok(c.rank, `Card ${c.name} missing rank`);
+    }
+  });
+
+  test('All 24 jobs include Japanese names, romaji, and complete Lv 1-15 JP progression curves', () => {
+    for (const j of jobs) {
+      assert.ok(j.jpName, `Job ${j.name} missing jpName`);
+      assert.ok(j.romaji, `Job ${j.name} missing romaji`);
+      assert.ok(Array.isArray(j.jpCurve) && j.jpCurve.length === 15, `Job ${j.name} must have 15-level jpCurve`);
+      const lv12 = j.jpCurve.find((s) => s.level === 12);
+      const lv15 = j.jpCurve.find((s) => s.level === 15);
+      assert.equal(lv12?.cumulativeJp, 7828, `Job ${j.name} Lv 12 cumulative JP must be 7828`);
+      assert.equal(lv15?.cumulativeJp, 12308, `Job ${j.name} Lv 15 cumulative JP must be 12308`);
+    }
+  });
+
+  test('All 7 rare monsters include overworld spawn coordinates and directions', () => {
+    const rares = enemies.filter((e) => e.classification === 'Rare Monster');
+    assert.equal(rares.length, 7);
+    for (const r of rares) {
+      assert.ok(r.spawnCoords, `Rare Monster ${r.name} missing spawnCoords`);
+      assert.ok(r.spawnCoords.region, `Rare Monster ${r.name} missing spawnCoords.region`);
+      assert.ok(r.spawnCoords.sector, `Rare Monster ${r.name} missing spawnCoords.sector`);
+      assert.ok(
+        typeof r.spawnCoords.x === 'number' && r.spawnCoords.x >= 0 && r.spawnCoords.x <= 100,
+        `Rare Monster ${r.name} invalid spawnCoords.x`
+      );
+      assert.ok(
+        typeof r.spawnCoords.y === 'number' && r.spawnCoords.y >= 0 && r.spawnCoords.y <= 100,
+        `Rare Monster ${r.name} invalid spawnCoords.y`
+      );
+      assert.ok(r.spawnCoords.directions, `Rare Monster ${r.name} missing spawnCoords.directions`);
+    }
+  });
+
+  test('B n D opponent roster covers featured NPCs with decks and card rewards', () => {
+    assert.ok(Array.isArray(opponents) && opponents.length >= 10, 'Must have at least 10 B n D opponents');
+    for (const opp of opponents) {
+      assert.ok(opp.id, 'Opponent missing id');
+      assert.ok(opp.name, 'Opponent missing name');
+      assert.ok(opp.region, `Opponent ${opp.name} missing region`);
+      assert.ok(opp.rank, `Opponent ${opp.name} missing rank`);
+      assert.ok(Array.isArray(opp.signatureCards) && opp.signatureCards.length > 0, `Opponent ${opp.name} missing signatureCards`);
+      assert.ok(Array.isArray(opp.rewardCards) && opp.rewardCards.length > 0, `Opponent ${opp.name} missing rewardCards`);
     }
   });
 });

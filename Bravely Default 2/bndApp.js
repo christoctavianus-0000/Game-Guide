@@ -12,6 +12,7 @@
   let searchQuery = '';
 
   const container = document.getElementById('cards-container');
+  const opponentsContainer = document.getElementById('opponents-container');
   const countEl = document.getElementById('results-count');
   const searchInput = /** @type {HTMLInputElement} */ (document.getElementById('card-search'));
   const tierSelect = /** @type {HTMLSelectElement} */ (document.getElementById('tier-select'));
@@ -57,6 +58,16 @@
             ${window.BD2.escapeHtml(card.effect || 'This card has no additional effect.')}
           </p>
         </div>
+
+        ${card.opponent ? `
+        <div style="background: var(--bg-surface-elevated); padding: 1rem; border-radius: 8px; border: 1px solid var(--border-subtle); margin-bottom: 1.25rem; font-size: 0.88rem;">
+          <div style="font-weight: 600; color: var(--crystal-sky); margin-bottom: 0.3rem;">How to Obtain</div>
+          <div><strong>Opponent / Source:</strong> ${window.BD2.escapeHtml(card.opponent)}</div>
+          <div style="color: var(--text-muted); margin-top: 0.2rem;">
+            Region: <strong style="color: var(--text-primary);">${window.BD2.escapeHtml(card.region || 'Excillant')}</strong> &bull;
+            Required Standing: <strong style="color: var(--asterisk-gold);">${window.BD2.escapeHtml(card.rank || 'Rank C')}</strong>
+          </div>
+        </div>` : ''}
 
         ${card.rules && card.rules.length ? `
         <div style="background: var(--bg-surface-elevated); padding: 1rem; border-radius: 8px; border: 1px solid var(--border-subtle); margin-bottom: 1.25rem;">
@@ -105,6 +116,7 @@
 
           <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.15rem;">
             ${card.family && card.family !== 'Special' && card.family !== card.classification ? `<div>Family: <strong style="color: var(--text-crystal);">${window.BD2.escapeHtml(card.family)}</strong></div>` : ''}
+            ${card.opponent ? `<div style="margin-top: 0.2rem; color: var(--text-muted);">Source: <strong style="color: var(--text-primary);">${window.BD2.escapeHtml(card.opponent)}</strong> (${window.BD2.escapeHtml(card.rank || 'Rank C')})</div>` : ''}
             ${rulesList ? `<div style="margin-top: 0.25rem; display: flex; flex-wrap: wrap; gap: 0.25rem;">${rulesList}</div>` : ''}
           </div>
 
@@ -147,7 +159,8 @@
         const matchesFamily = (card.family || '').toLowerCase().includes(q);
         const matchesEffect = (card.effect || '').toLowerCase().includes(q);
         const matchesRules = (card.rules || []).some((r) => r.toLowerCase().includes(q));
-        if (!matchesName && !matchesClass && !matchesFamily && !matchesEffect && !matchesRules) return false;
+        const matchesSource = `${card.opponent || ''} ${card.region || ''} ${card.rank || ''}`.toLowerCase().includes(q);
+        if (!matchesName && !matchesClass && !matchesFamily && !matchesEffect && !matchesRules && !matchesSource) return false;
       }
 
       return true;
@@ -200,9 +213,65 @@
     }
   }
 
+  function renderOpponents() {
+    if (!opponentsContainer) return;
+    const opponents = window.bndOpponentData || [];
+    if (opponents.length === 0) return;
+
+    opponentsContainer.innerHTML = opponents.map((opp) => {
+      const rewardBtns = (opp.rewardCards || []).map((cardName) =>
+        `<button type="button" class="filter-pill opp-card-jump" data-card="${window.BD2.escapeHtml(cardName)}" style="font-size: 0.74rem; padding: 0.2rem 0.5rem;">★ ${window.BD2.escapeHtml(cardName)}</button>`
+      ).join('');
+      const sigBtns = (opp.signatureCards || []).map((cardName) =>
+        `<button type="button" class="filter-pill opp-card-jump" data-card="${window.BD2.escapeHtml(cardName)}" style="font-size: 0.74rem; padding: 0.2rem 0.5rem; opacity: 0.85;">${window.BD2.escapeHtml(cardName)}</button>`
+      ).join('');
+
+      return `
+        <article class="codex-card" id="opp-${window.BD2.escapeHtml(opp.id)}">
+          <header class="card-header">
+            <div class="card-title-group">
+              <h3 class="card-title" style="font-size: 1rem;">${window.BD2.escapeHtml(opp.name)}</h3>
+              <div class="card-meta">
+                <span class="card-badge" style="color: var(--asterisk-gold); border-color: rgba(251, 191, 36, 0.4);">${window.BD2.escapeHtml(opp.rank)}</span>
+                <span>${window.BD2.escapeHtml(opp.region)}</span>
+              </div>
+            </div>
+          </header>
+          <div class="card-body" style="font-size: 0.82rem;">
+            <div style="color: var(--text-muted); margin-bottom: 0.35rem;"><strong>Location:</strong> ${window.BD2.escapeHtml(opp.location)}</div>
+            <div style="color: var(--text-crystal); margin-bottom: 0.45rem;"><strong>Deck Theme:</strong> ${window.BD2.escapeHtml(opp.deckTheme)}</div>
+            <div style="margin-bottom: 0.45rem;">
+              <div style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 0.2rem;">Key Drops:</div>
+              <div style="display: flex; flex-wrap: wrap; gap: 0.25rem;">${rewardBtns}</div>
+            </div>
+            <div style="margin-bottom: 0.45rem;">
+              <div style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 0.2rem;">Signature Deck:</div>
+              <div style="display: flex; flex-wrap: wrap; gap: 0.25rem;">${sigBtns}</div>
+            </div>
+            <p style="margin: 0; color: var(--text-secondary); line-height: 1.4;">${window.BD2.escapeHtml(opp.strategyTip)}</p>
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
   function init() {
     window.BD2.initModal();
+    renderOpponents();
     filterCards();
+
+    if (opponentsContainer) {
+      opponentsContainer.addEventListener('click', (e) => {
+        const target = /** @type {HTMLElement|null} */ (e.target);
+        const btn = target?.closest('.opp-card-jump');
+        if (!btn) return;
+        const cardName = (/** @type {HTMLElement} */ (btn)).dataset.card || '';
+        searchQuery = cardName;
+        searchInput.value = cardName;
+        filterCards();
+        container?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
 
     const debouncedSearch = window.BD2.debounce((value) => {
       searchQuery = value;

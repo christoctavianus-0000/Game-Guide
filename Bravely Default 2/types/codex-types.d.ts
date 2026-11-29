@@ -12,9 +12,18 @@ interface JobAptitudes {
   shield: string;
 }
 
+interface JobJpCurveStep {
+  level: number;
+  jpRequired: number;
+  cumulativeJp: number;
+  milestone?: string;
+}
+
 interface JobEntry {
   id: string;
   name: string;
+  jpName?: string;
+  romaji?: string;
   role: string;
   asteriskHolder: string | null;
   chapterUnlocked: string | null;
@@ -22,6 +31,9 @@ interface JobEntry {
   specialty1: string;
   specialty2: string | null;
   aptitudes: JobAptitudes;
+  jpToMaster?: number;
+  jpToLegend?: number;
+  jpCurve?: JobJpCurveStep[];
 }
 
 interface AbilityEntry {
@@ -86,6 +98,15 @@ interface EnemyStats {
   pg?: number;
 }
 
+interface EnemySpawnCoords {
+  region: string;
+  sector: string;
+  x: number;
+  y: number;
+  landmark: string;
+  directions: string;
+}
+
 interface EnemyEntry {
   id: string;
   name: string;
@@ -97,6 +118,7 @@ interface EnemyEntry {
   isAsteriskHolder?: boolean;
   chapter?: string;
   location: string | null;
+  spawnCoords?: EnemySpawnCoords;
   weaknesses: string[];
   resistances?: string[];
   immunities?: string[];
@@ -148,7 +170,22 @@ interface BndCardEntry {
   family?: string;
   rules?: string[];
   effect: string;
+  opponent?: string;
+  region?: string;
+  rank?: string;
   image?: string;
+}
+
+interface BndOpponentEntry {
+  id: string;
+  name: string;
+  region: string;
+  location: string;
+  rank: string;
+  deckTheme: string;
+  signatureCards: string[];
+  rewardCards: string[];
+  strategyTip: string;
 }
 
 interface BD2Utilities {
@@ -171,6 +208,7 @@ interface Window {
   questData: QuestEntry[];
   shopData: ShopEntry[];
   bndCardData: BndCardEntry[];
+  bndOpponentData?: BndOpponentEntry[];
   BD2: BD2Utilities;
   bd2Theme: {
     get(): string;

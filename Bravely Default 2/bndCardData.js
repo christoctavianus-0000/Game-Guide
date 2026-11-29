@@ -11,6 +11,9 @@ const bndCardData = [
     "family": "Humanoid",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Little Boy (Savalon)",
+    "region": "Savalon",
+    "rank": "Rank C",
     "spriteAssetId": "Bdii-bnd-small-001",
     "image": "assets/cards/001-goblin.png",
     "localFallback": "assets/cards/001-goblin.svg"
@@ -23,6 +26,9 @@ const bndCardData = [
     "family": "Humanoid",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Little Girl (Halcyonia)",
+    "region": "Halcyonia",
+    "rank": "Rank D",
     "spriteAssetId": "Bdii-bnd-small-002",
     "image": "assets/cards/002-goblin-chopper.png",
     "localFallback": "assets/cards/002-goblin-chopper.svg"
@@ -35,6 +41,9 @@ const bndCardData = [
     "family": "Humanoid",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Young Man (Enderno)",
+    "region": "Enderno",
+    "rank": "Rank B",
     "spriteAssetId": "Bdii-bnd-small-003",
     "image": "assets/cards/003-goblin-archer.png",
     "localFallback": "assets/cards/003-goblin-archer.svg"
@@ -47,6 +56,9 @@ const bndCardData = [
     "family": "Humanoid",
     "tier": 2,
     "effect": "Loses extra squares when weakened.",
+    "opponent": "Townsperson (Savalon)",
+    "region": "Savalon",
+    "rank": "Rank C",
     "spriteAssetId": "Bdii-bnd-small-004",
     "image": "assets/cards/004-orc.png",
     "localFallback": "assets/cards/004-orc.svg"
@@ -59,6 +71,9 @@ const bndCardData = [
     "family": "Humanoid",
     "tier": 2,
     "effect": "Loses extra squares when weakened.",
+    "opponent": "Palace Soldier (Halcyonia)",
+    "region": "Halcyonia",
+    "rank": "Rank D",
     "spriteAssetId": "Bdii-bnd-small-005",
     "image": "assets/cards/005-orc-leader.png",
     "localFallback": "assets/cards/005-orc-leader.svg"
@@ -71,6 +86,9 @@ const bndCardData = [
     "family": "Humanoid",
     "tier": 2,
     "effect": "Loses extra squares when weakened.",
+    "opponent": "Wiswald / Rimedhal Card Players & Shop",
+    "region": "Wiswald / Rimedhal",
+    "rank": "Rank B",
     "spriteAssetId": "Bdii-bnd-small-006",
     "image": "assets/cards/006-orc-chieftain.png",
     "localFallback": "assets/cards/006-orc-chieftain.svg"
@@ -83,6 +101,9 @@ const bndCardData = [
     "family": "Humanoid",
     "tier": 2,
     "effect": "Loses extra squares when weakened. Gains extra squares when strengthened.",
+    "opponent": "Wiswald / Rimedhal Card Players & Shop",
+    "region": "Wiswald / Rimedhal",
+    "rank": "Rank B",
     "spriteAssetId": "Bdii-bnd-small-007",
     "image": "assets/cards/007-orc-lord.png",
     "localFallback": "assets/cards/007-orc-lord.svg"
@@ -95,6 +116,9 @@ const bndCardData = [
     "family": "Beast",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Halcyonia / Savalon Townsfolk & Point Shop",
+    "region": "Halcyonia / Savalon",
+    "rank": "Rank D–C",
     "spriteAssetId": "Bdii-bnd-small-008",
     "image": "assets/cards/008-wolf.png",
     "localFallback": "assets/cards/008-wolf.svg"
@@ -107,6 +131,9 @@ const bndCardData = [
     "family": "Beast",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Halcyonia / Savalon Townsfolk & Point Shop",
+    "region": "Halcyonia / Savalon",
+    "rank": "Rank D–C",
     "spriteAssetId": "Bdii-bnd-small-009",
     "image": "assets/cards/009-ratbitt.png",
     "localFallback": "assets/cards/009-ratbitt.svg"
@@ -119,6 +146,9 @@ const bndCardData = [
     "family": "Beast",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Young Woman (Halcyonia Tavern)",
+    "region": "Halcyonia",
+    "rank": "Rank D",
     "spriteAssetId": "Bdii-bnd-small-010",
     "image": "assets/cards/010-grizzly.png",
     "localFallback": "assets/cards/010-grizzly.svg"
@@ -131,6 +161,9 @@ const bndCardData = [
     "family": "Beast",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Little Girl (Rimedhal)",
+    "region": "Rimedhal",
+    "rank": "Rank B",
     "spriteAssetId": "Bdii-bnd-small-011",
     "image": "assets/cards/011-diatryma.png",
     "localFallback": "assets/cards/011-diatryma.svg"
@@ -143,6 +176,9 @@ const bndCardData = [
     "family": "Beast",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Halcyonia / Savalon Townsfolk & Point Shop",
+    "region": "Halcyonia / Savalon",
+    "rank": "Rank D–C",
     "spriteAssetId": "Bdii-bnd-small-012",
     "image": "assets/cards/012-golden-bear.png",
     "localFallback": "assets/cards/012-golden-bear.svg"
@@ -155,6 +191,9 @@ const bndCardData = [
     "family": "Beast",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Young Man (Holograd)",
+    "region": "Holograd",
+    "rank": "Rank A",
     "spriteAssetId": "Bdii-bnd-small-013",
     "image": "assets/cards/013-yeti.png",
     "localFallback": "assets/cards/013-yeti.svg"
@@ -167,6 +206,9 @@ const bndCardData = [
     "family": "Beast",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Galahad (Wiswald)",
+    "region": "Wiswald",
+    "rank": "Rank A",
     "spriteAssetId": "Bdii-bnd-small-014",
     "image": "assets/cards/014-uniconey.png",
     "localFallback": "assets/cards/014-uniconey.svg"
@@ -179,6 +221,9 @@ const bndCardData = [
     "family": "Beast",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Halcyonia / Savalon Townsfolk & Point Shop",
+    "region": "Halcyonia / Savalon",
+    "rank": "Rank D–C",
     "spriteAssetId": "Bdii-bnd-small-015",
     "image": "assets/cards/015-catoblepas.png",
     "localFallback": "assets/cards/015-catoblepas.svg"
@@ -191,6 +236,9 @@ const bndCardData = [
     "family": "Insect",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Palace Soldier (Halcyonia)",
+    "region": "Halcyonia",
+    "rank": "Rank D",
     "spriteAssetId": "Bdii-bnd-small-016",
     "image": "assets/cards/016-vesp.png",
     "localFallback": "assets/cards/016-vesp.svg"
@@ -203,6 +251,9 @@ const bndCardData = [
     "family": "Insect",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Young Man (Savalon Gaming Hall)",
+    "region": "Savalon",
+    "rank": "Rank C",
     "spriteAssetId": "Bdii-bnd-small-017",
     "image": "assets/cards/017-sandworm.png",
     "localFallback": "assets/cards/017-sandworm.svg"
@@ -215,6 +266,9 @@ const bndCardData = [
     "family": "Insect",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Halcyonia / Savalon Townsfolk & Point Shop",
+    "region": "Halcyonia / Savalon",
+    "rank": "Rank D–C",
     "spriteAssetId": "Bdii-bnd-small-018",
     "image": "assets/cards/018-killer-ant.png",
     "localFallback": "assets/cards/018-killer-ant.svg"
@@ -227,6 +281,9 @@ const bndCardData = [
     "family": "Insect",
     "tier": 2,
     "effect": "Loses extra squares when weakened.",
+    "opponent": "Wiswald / Rimedhal Card Players & Shop",
+    "region": "Wiswald / Rimedhal",
+    "rank": "Rank B",
     "spriteAssetId": "Bdii-bnd-small-019",
     "image": "assets/cards/019-razor-vesp.png",
     "localFallback": "assets/cards/019-razor-vesp.svg"
@@ -239,6 +296,9 @@ const bndCardData = [
     "family": "Insect",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Halcyonia / Savalon Townsfolk & Point Shop",
+    "region": "Halcyonia / Savalon",
+    "rank": "Rank D–C",
     "spriteAssetId": "Bdii-bnd-small-020",
     "image": "assets/cards/020-staggermoth.png",
     "localFallback": "assets/cards/020-staggermoth.svg"
@@ -251,6 +311,9 @@ const bndCardData = [
     "family": "Insect",
     "tier": 1,
     "effect": "Family: Insect",
+    "opponent": "Halcyonia / Savalon Townsfolk & Point Shop",
+    "region": "Halcyonia / Savalon",
+    "rank": "Rank D–C",
     "spriteAssetId": "Bdii-bnd-small-021",
     "image": "assets/cards/021-j-rmungandr.png",
     "localFallback": "assets/cards/021-j-rmungandr.svg"
@@ -263,6 +326,9 @@ const bndCardData = [
     "family": "Insect",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Halcyonia / Savalon Townsfolk & Point Shop",
+    "region": "Halcyonia / Savalon",
+    "rank": "Rank D–C",
     "spriteAssetId": "Bdii-bnd-small-022",
     "image": "assets/cards/022-abyss-worm.png",
     "localFallback": "assets/cards/022-abyss-worm.svg"
@@ -275,6 +341,9 @@ const bndCardData = [
     "family": "Aquatic",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Halcyonia / Savalon Townsfolk & Point Shop",
+    "region": "Halcyonia / Savalon",
+    "rank": "Rank D–C",
     "spriteAssetId": "Bdii-bnd-small-023",
     "image": "assets/cards/023-sahagin.png",
     "localFallback": "assets/cards/023-sahagin.svg"
@@ -287,6 +356,9 @@ const bndCardData = [
     "family": "Aquatic",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Halcyonia / Savalon Townsfolk & Point Shop",
+    "region": "Halcyonia / Savalon",
+    "rank": "Rank D–C",
     "spriteAssetId": "Bdii-bnd-small-024",
     "image": "assets/cards/024-flannacotta.png",
     "localFallback": "assets/cards/024-flannacotta.svg"
@@ -299,6 +371,9 @@ const bndCardData = [
     "family": "Aquatic",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Halcyonia / Savalon Townsfolk & Point Shop",
+    "region": "Halcyonia / Savalon",
+    "rank": "Rank D–C",
     "spriteAssetId": "Bdii-bnd-small-025",
     "image": "assets/cards/025-lotl.png",
     "localFallback": "assets/cards/025-lotl.svg"
@@ -311,6 +386,9 @@ const bndCardData = [
     "family": "Aquatic",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Halcyonia / Savalon Townsfolk & Point Shop",
+    "region": "Halcyonia / Savalon",
+    "rank": "Rank D–C",
     "spriteAssetId": "Bdii-bnd-small-026",
     "image": "assets/cards/026-gelaflan.png",
     "localFallback": "assets/cards/026-gelaflan.svg"
@@ -323,6 +401,9 @@ const bndCardData = [
     "family": "Aquatic",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Halcyonia / Savalon Townsfolk & Point Shop",
+    "region": "Halcyonia / Savalon",
+    "rank": "Rank D–C",
     "spriteAssetId": "Bdii-bnd-small-027",
     "image": "assets/cards/027-dagon.png",
     "localFallback": "assets/cards/027-dagon.svg"
@@ -335,6 +416,9 @@ const bndCardData = [
     "family": "Aquatic",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Halcyonia / Savalon Townsfolk & Point Shop",
+    "region": "Halcyonia / Savalon",
+    "rank": "Rank D–C",
     "spriteAssetId": "Bdii-bnd-small-028",
     "image": "assets/cards/028-rock-tortoise.png",
     "localFallback": "assets/cards/028-rock-tortoise.svg"
@@ -347,6 +431,9 @@ const bndCardData = [
     "family": "Aquatic",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Halcyonia / Savalon Townsfolk & Point Shop",
+    "region": "Halcyonia / Savalon",
+    "rank": "Rank D–C",
     "spriteAssetId": "Bdii-bnd-small-029",
     "image": "assets/cards/029-sibilus.png",
     "localFallback": "assets/cards/029-sibilus.svg"
@@ -359,6 +446,9 @@ const bndCardData = [
     "family": "Aquatic",
     "tier": 2,
     "effect": "Loses extra squares when weakened.",
+    "opponent": "Wiswald / Rimedhal Card Players & Shop",
+    "region": "Wiswald / Rimedhal",
+    "rank": "Rank B",
     "spriteAssetId": "Bdii-bnd-small-030",
     "image": "assets/cards/030-adamant-tortoise.png",
     "localFallback": "assets/cards/030-adamant-tortoise.svg"
@@ -371,6 +461,9 @@ const bndCardData = [
     "family": "Aquatic",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Halcyonia / Savalon Townsfolk & Point Shop",
+    "region": "Halcyonia / Savalon",
+    "rank": "Rank D–C",
     "spriteAssetId": "Bdii-bnd-small-031",
     "image": "assets/cards/031-genbu.png",
     "localFallback": "assets/cards/031-genbu.svg"
@@ -383,6 +476,9 @@ const bndCardData = [
     "family": "Plant",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Halcyonia / Savalon Townsfolk & Point Shop",
+    "region": "Halcyonia / Savalon",
+    "rank": "Rank D–C",
     "spriteAssetId": "Bdii-bnd-small-032",
     "image": "assets/cards/032-fresh-forkling.png",
     "localFallback": "assets/cards/032-fresh-forkling.svg"
@@ -395,6 +491,9 @@ const bndCardData = [
     "family": "Plant",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Halcyonia / Savalon Townsfolk & Point Shop",
+    "region": "Halcyonia / Savalon",
+    "rank": "Rank D–C",
     "spriteAssetId": "Bdii-bnd-small-033",
     "image": "assets/cards/033-ochu.png",
     "localFallback": "assets/cards/033-ochu.svg"
@@ -407,6 +506,9 @@ const bndCardData = [
     "family": "Plant",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Halcyonia / Savalon Townsfolk & Point Shop",
+    "region": "Halcyonia / Savalon",
+    "rank": "Rank D–C",
     "spriteAssetId": "Bdii-bnd-small-034",
     "image": "assets/cards/034-veronica.png",
     "localFallback": "assets/cards/034-veronica.svg"
@@ -419,6 +521,9 @@ const bndCardData = [
     "family": "Plant",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Halcyonia / Savalon Townsfolk & Point Shop",
+    "region": "Halcyonia / Savalon",
+    "rank": "Rank D–C",
     "spriteAssetId": "Bdii-bnd-small-035",
     "image": "assets/cards/035-fungoo.png",
     "localFallback": "assets/cards/035-fungoo.svg"
@@ -431,6 +536,9 @@ const bndCardData = [
     "family": "Plant",
     "tier": 2,
     "effect": "Gains extra squares when strengthened.",
+    "opponent": "Wiswald / Rimedhal Card Players & Shop",
+    "region": "Wiswald / Rimedhal",
+    "rank": "Rank B",
     "spriteAssetId": "Bdii-bnd-small-036",
     "image": "assets/cards/036-mantrap.png",
     "localFallback": "assets/cards/036-mantrap.svg"
@@ -443,6 +551,9 @@ const bndCardData = [
     "family": "Plant",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Halcyonia / Savalon Townsfolk & Point Shop",
+    "region": "Halcyonia / Savalon",
+    "rank": "Rank D–C",
     "spriteAssetId": "Bdii-bnd-small-037",
     "image": "assets/cards/037-devil-s-snare.png",
     "localFallback": "assets/cards/037-devil-s-snare.svg"
@@ -455,6 +566,9 @@ const bndCardData = [
     "family": "Plant",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Halcyonia / Savalon Townsfolk & Point Shop",
+    "region": "Halcyonia / Savalon",
+    "rank": "Rank D–C",
     "spriteAssetId": "Bdii-bnd-small-038",
     "image": "assets/cards/038-rafflesia.png",
     "localFallback": "assets/cards/038-rafflesia.svg"
@@ -467,6 +581,9 @@ const bndCardData = [
     "family": "Demon",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Halcyonia / Savalon Townsfolk & Point Shop",
+    "region": "Halcyonia / Savalon",
+    "rank": "Rank D–C",
     "spriteAssetId": "Bdii-bnd-small-039",
     "image": "assets/cards/039-ahriman.png",
     "localFallback": "assets/cards/039-ahriman.svg"
@@ -479,6 +596,9 @@ const bndCardData = [
     "family": "Demon",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Halcyonia / Savalon Townsfolk & Point Shop",
+    "region": "Halcyonia / Savalon",
+    "rank": "Rank D–C",
     "spriteAssetId": "Bdii-bnd-small-040",
     "image": "assets/cards/040-asp.png",
     "localFallback": "assets/cards/040-asp.svg"
@@ -491,6 +611,9 @@ const bndCardData = [
     "family": "Demon",
     "tier": 2,
     "effect": "Gains extra squares when strengthened.",
+    "opponent": "Wiswald / Rimedhal Card Players & Shop",
+    "region": "Wiswald / Rimedhal",
+    "rank": "Rank B",
     "spriteAssetId": "Bdii-bnd-small-041",
     "image": "assets/cards/041-vishno.png",
     "localFallback": "assets/cards/041-vishno.svg"
@@ -503,6 +626,9 @@ const bndCardData = [
     "family": "Demon",
     "tier": 2,
     "effect": "Loses extra squares when weakened.",
+    "opponent": "Wiswald / Rimedhal Card Players & Shop",
+    "region": "Wiswald / Rimedhal",
+    "rank": "Rank B",
     "spriteAssetId": "Bdii-bnd-small-042",
     "image": "assets/cards/042-baphomet.png",
     "localFallback": "assets/cards/042-baphomet.svg"
@@ -515,6 +641,9 @@ const bndCardData = [
     "family": "Demon",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Halcyonia / Savalon Townsfolk & Point Shop",
+    "region": "Halcyonia / Savalon",
+    "rank": "Rank D–C",
     "spriteAssetId": "Bdii-bnd-small-043",
     "image": "assets/cards/043-abaddon.png",
     "localFallback": "assets/cards/043-abaddon.svg"
@@ -527,6 +656,9 @@ const bndCardData = [
     "family": "Demon",
     "tier": 2,
     "effect": "Gains extra squares when weakened.",
+    "opponent": "Wiswald / Rimedhal Card Players & Shop",
+    "region": "Wiswald / Rimedhal",
+    "rank": "Rank B",
     "spriteAssetId": "Bdii-bnd-small-044",
     "image": "assets/cards/044-asmodeus.png",
     "localFallback": "assets/cards/044-asmodeus.svg"
@@ -539,6 +671,9 @@ const bndCardData = [
     "family": "Demon",
     "tier": 2,
     "effect": "Gains extra squares when strengthened.",
+    "opponent": "Wiswald / Rimedhal Card Players & Shop",
+    "region": "Wiswald / Rimedhal",
+    "rank": "Rank B",
     "spriteAssetId": "Bdii-bnd-small-045",
     "image": "assets/cards/045-amon.png",
     "localFallback": "assets/cards/045-amon.svg"
@@ -551,6 +686,9 @@ const bndCardData = [
     "family": "Undead",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Halcyonia / Savalon Townsfolk & Point Shop",
+    "region": "Halcyonia / Savalon",
+    "rank": "Rank D–C",
     "spriteAssetId": "Bdii-bnd-small-046",
     "image": "assets/cards/046-ghost-knight.png",
     "localFallback": "assets/cards/046-ghost-knight.svg"
@@ -563,6 +701,9 @@ const bndCardData = [
     "family": "Undead",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Halcyonia / Savalon Townsfolk & Point Shop",
+    "region": "Halcyonia / Savalon",
+    "rank": "Rank D–C",
     "spriteAssetId": "Bdii-bnd-small-047",
     "image": "assets/cards/047-lost-souls.png",
     "localFallback": "assets/cards/047-lost-souls.svg"
@@ -575,6 +716,9 @@ const bndCardData = [
     "family": "Undead",
     "tier": 2,
     "effect": "Gains extra squares when strengthened.",
+    "opponent": "Wiswald / Rimedhal Card Players & Shop",
+    "region": "Wiswald / Rimedhal",
+    "rank": "Rank B",
     "spriteAssetId": "Bdii-bnd-small-048",
     "image": "assets/cards/048-nightmare.png",
     "localFallback": "assets/cards/048-nightmare.svg"
@@ -587,6 +731,9 @@ const bndCardData = [
     "family": "Undead",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Halcyonia / Savalon Townsfolk & Point Shop",
+    "region": "Halcyonia / Savalon",
+    "rank": "Rank D–C",
     "spriteAssetId": "Bdii-bnd-small-049",
     "image": "assets/cards/049-skeleton-sellsword.png",
     "localFallback": "assets/cards/049-skeleton-sellsword.svg"
@@ -599,6 +746,9 @@ const bndCardData = [
     "family": "Undead",
     "tier": 2,
     "effect": "Loses extra squares when weakened.",
+    "opponent": "Wiswald / Rimedhal Card Players & Shop",
+    "region": "Wiswald / Rimedhal",
+    "rank": "Rank B",
     "spriteAssetId": "Bdii-bnd-small-050",
     "image": "assets/cards/050-goliath.png",
     "localFallback": "assets/cards/050-goliath.svg"
@@ -611,6 +761,9 @@ const bndCardData = [
     "family": "Undead",
     "tier": 1,
     "effect": "Weakening actually strengthens this card.",
+    "opponent": "Halcyonia / Savalon Townsfolk & Point Shop",
+    "region": "Halcyonia / Savalon",
+    "rank": "Rank D–C",
     "spriteAssetId": "Bdii-bnd-small-051",
     "image": "assets/cards/051-sleipnir.png",
     "localFallback": "assets/cards/051-sleipnir.svg"
@@ -623,6 +776,9 @@ const bndCardData = [
     "family": "Spirit",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Halcyonia / Savalon Townsfolk & Point Shop",
+    "region": "Halcyonia / Savalon",
+    "rank": "Rank D–C",
     "spriteAssetId": "Bdii-bnd-small-052",
     "image": "assets/cards/052-aqua-element.png",
     "localFallback": "assets/cards/052-aqua-element.svg"
@@ -635,6 +791,9 @@ const bndCardData = [
     "family": "Spirit",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Halcyonia / Savalon Townsfolk & Point Shop",
+    "region": "Halcyonia / Savalon",
+    "rank": "Rank D–C",
     "spriteAssetId": "Bdii-bnd-small-053",
     "image": "assets/cards/053-sylph.png",
     "localFallback": "assets/cards/053-sylph.svg"
@@ -647,6 +806,9 @@ const bndCardData = [
     "family": "Spirit",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Halcyonia / Savalon Townsfolk & Point Shop",
+    "region": "Halcyonia / Savalon",
+    "rank": "Rank D–C",
     "spriteAssetId": "Bdii-bnd-small-054",
     "image": "assets/cards/054-cait-sith.png",
     "localFallback": "assets/cards/054-cait-sith.svg"
@@ -659,6 +821,9 @@ const bndCardData = [
     "family": "Spirit",
     "tier": 2,
     "effect": "Loses extra squares when weakened.",
+    "opponent": "Wiswald / Rimedhal Card Players & Shop",
+    "region": "Wiswald / Rimedhal",
+    "rank": "Rank B",
     "spriteAssetId": "Bdii-bnd-small-055",
     "image": "assets/cards/055-golem.png",
     "localFallback": "assets/cards/055-golem.svg"
@@ -671,6 +836,9 @@ const bndCardData = [
     "family": "Spirit",
     "tier": 2,
     "effect": "Gains extra squares when strengthened. Loses extra squares when weakened.",
+    "opponent": "Wiswald / Rimedhal Card Players & Shop",
+    "region": "Wiswald / Rimedhal",
+    "rank": "Rank B",
     "spriteAssetId": "Bdii-bnd-small-056",
     "image": "assets/cards/056-kitty-cait.png",
     "localFallback": "assets/cards/056-kitty-cait.svg"
@@ -683,6 +851,9 @@ const bndCardData = [
     "family": "Spirit",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Halcyonia / Savalon Townsfolk & Point Shop",
+    "region": "Halcyonia / Savalon",
+    "rank": "Rank D–C",
     "spriteAssetId": "Bdii-bnd-small-057",
     "image": "assets/cards/057-chaos.png",
     "localFallback": "assets/cards/057-chaos.svg"
@@ -695,6 +866,9 @@ const bndCardData = [
     "family": "Spirit",
     "tier": 1,
     "effect": "This card has no additional effect.",
+    "opponent": "Halcyonia / Savalon Townsfolk & Point Shop",
+    "region": "Halcyonia / Savalon",
+    "rank": "Rank D–C",
     "spriteAssetId": "Bdii-bnd-small-058",
     "image": "assets/cards/058-king-wiki-wiki.png",
     "localFallback": "assets/cards/058-king-wiki-wiki.svg"
@@ -707,6 +881,9 @@ const bndCardData = [
     "family": "Job",
     "tier": 3,
     "effect": "Rare Breeds Strengthens all beast and insect cards, regardless of affiliation. Ongoing effect. Triggered when placed.",
+    "opponent": "Savalon Opponents",
+    "region": "Savalon",
+    "rank": "Rank C",
     "spriteAssetId": "Bdii-bnd-small-059",
     "image": "assets/cards/059-beastmaster.png",
     "localFallback": "assets/cards/059-beastmaster.svg"
@@ -719,6 +896,9 @@ const bndCardData = [
     "family": "Character",
     "tier": 4,
     "effect": "Rare Breeds Strengthens all humanoid and spirit cards, regardless of affliation. Permanent effect. Triggered when used.",
+    "opponent": "Shirley (Gambling Hall)",
+    "region": "Savalon",
+    "rank": "Rank C",
     "spriteAssetId": "Bdii-bnd-small-060",
     "image": "assets/cards/060-shirley.png",
     "localFallback": "assets/cards/060-shirley.svg"
@@ -731,6 +911,9 @@ const bndCardData = [
     "family": "Character",
     "tier": 4,
     "effect": "Rare Breeds Strenghtens all undead and demon cards, regardless of affiliation. Extended effect. Triggered when placed. Gains extra squares when strengthened.",
+    "opponent": "Wiswald Artist NPC",
+    "region": "Wiswald",
+    "rank": "Rank B",
     "spriteAssetId": "Bdii-bnd-small-061",
     "image": "assets/cards/061-folie.png",
     "localFallback": "assets/cards/061-folie.svg"
@@ -743,6 +926,9 @@ const bndCardData = [
     "family": "Character",
     "tier": 4,
     "effect": "Ill Breeding Weakens all humanoid and beast cards, regardless of affiliation. Extended effect. Triggered when placed.",
+    "opponent": "Orpheus (Savalon)",
+    "region": "Savalon",
+    "rank": "Rank C",
     "spriteAssetId": "Bdii-bnd-small-062",
     "image": "assets/cards/062-orpheus.png",
     "localFallback": "assets/cards/062-orpheus.svg"
@@ -755,6 +941,9 @@ const bndCardData = [
     "family": "Character",
     "tier": 4,
     "effect": "III Breeding Weakens aquatic, undead and demon cards, regarless of affliation. Permanent effect. Triggered when used.",
+    "opponent": "Anihal (Savalon)",
+    "region": "Savalon",
+    "rank": "Rank C",
     "spriteAssetId": "Bdii-bnd-small-063",
     "image": "assets/cards/063-anihal.png",
     "localFallback": "assets/cards/063-anihal.svg"
@@ -767,6 +956,9 @@ const bndCardData = [
     "family": "Character",
     "tier": 4,
     "effect": "Ill Breeding Weakens plant and insect cards, regardless of affiliation. Extended effect. Triggered when placed.",
+    "opponent": "Lily (Wiswald)",
+    "region": "Wiswald",
+    "rank": "Rank B",
     "spriteAssetId": "Bdii-bnd-small-064",
     "image": "assets/cards/064-lily.png",
     "localFallback": "assets/cards/064-lily.svg"
@@ -779,6 +971,9 @@ const bndCardData = [
     "family": "Job",
     "tier": 3,
     "effect": "Reinforce Once placed, triggered when opponent occupies more than ten squares. Strengthens your job cards. Extended effect. Gains extra squares when strengthened.",
+    "opponent": "Savalon / Wiswald Opponents",
+    "region": "Wiswald",
+    "rank": "Rank B",
     "spriteAssetId": "Bdii-bnd-small-065",
     "image": "assets/cards/065-berserker.png",
     "localFallback": "assets/cards/065-berserker.svg"
@@ -791,6 +986,9 @@ const bndCardData = [
     "family": "Job",
     "tier": 3,
     "effect": "Reinforce Only triggered when opponent occupies thirteen squares. Strengthened when placed, and cannot be strengthened any other way. One-time effect.",
+    "opponent": "Holograd Opponents",
+    "region": "Holograd",
+    "rank": "Rank A",
     "spriteAssetId": "Bdii-bnd-small-066",
     "image": "assets/cards/066-bastion.png",
     "localFallback": "assets/cards/066-bastion.svg"
@@ -803,6 +1001,9 @@ const bndCardData = [
     "family": "Character",
     "tier": 4,
     "effect": "Reinforce Strengthens all plant, aquatic, and character cards, regardless of affiliation. Permanent effect. Triggered when used.",
+    "opponent": "Savalon Oasis Gambler",
+    "region": "Savalon",
+    "rank": "Rank C",
     "spriteAssetId": "Bdii-bnd-small-067",
     "image": "assets/cards/067-prince-castor.png",
     "localFallback": "assets/cards/067-prince-castor.svg"
@@ -815,6 +1016,9 @@ const bndCardData = [
     "family": "Character",
     "tier": 4,
     "effect": "Reinforce Strengthens all job cards, regardless of affiliation. Permanent effect. Triggered when used.",
+    "opponent": "Helio (Wiswald / Rimedhal)",
+    "region": "Wiswald",
+    "rank": "Rank A",
     "spriteAssetId": "Bdii-bnd-small-068",
     "image": "assets/cards/068-helio.png",
     "localFallback": "assets/cards/068-helio.svg"
@@ -827,6 +1031,9 @@ const bndCardData = [
     "family": "Character",
     "tier": 4,
     "effect": "Reinforce Weakens any of your opponent's cards that can occupy three squares in addition to their base squares, and strengthens any of your cards that can occupy two squares in addition to their base squares. Extended effect. Triggered when placed.",
+    "opponent": "Lonsdale (Holograd)",
+    "region": "Holograd",
+    "rank": "Rank A",
     "spriteAssetId": "Bdii-bnd-small-069",
     "image": "assets/cards/069-lonsdale.png",
     "localFallback": "assets/cards/069-lonsdale.svg"
@@ -839,6 +1046,9 @@ const bndCardData = [
     "family": "Job",
     "tier": 3,
     "effect": "Undermine All job cards and character cards are weakened, regardless of affiliation. Extended effect. Triggered when placed.",
+    "opponent": "Holograd Opponents",
+    "region": "Holograd",
+    "rank": "Rank A",
     "spriteAssetId": "Bdii-bnd-small-070",
     "image": "assets/cards/070-phantom.png",
     "localFallback": "assets/cards/070-phantom.svg"
@@ -851,6 +1061,9 @@ const bndCardData = [
     "family": "Character",
     "tier": 4,
     "effect": "Co-Opt Card Switches the target of the effect of the opponent's next card from yourself to your opponent or vice versa. If the card does not have a targeted effect, its base square becomes yours. Extended effect. Triggered when placed.",
+    "opponent": "Bernard (Savalon)",
+    "region": "Savalon",
+    "rank": "Rank C",
     "spriteAssetId": "Bdii-bnd-small-071",
     "image": "assets/cards/071-bernard.png",
     "localFallback": "assets/cards/071-bernard.svg"
@@ -863,6 +1076,9 @@ const bndCardData = [
     "family": "Job",
     "tier": 3,
     "effect": "Fortify Position Strengthens the squares to the left and right of its base square, regardless of affiliation. One-time effect. Triggered when placed.",
+    "opponent": "Halcyonia / Holograd Guards",
+    "region": "Halcyonia",
+    "rank": "Rank C",
     "spriteAssetId": "Bdii-bnd-small-072",
     "image": "assets/cards/072-vanguard.png",
     "localFallback": "assets/cards/072-vanguard.svg"
@@ -875,6 +1091,9 @@ const bndCardData = [
     "family": "Job",
     "tier": 3,
     "effect": "Fortify Position When this card is used to flank, all squares that become yours as a result are strenghthened. One-time effect. Triggered when placed.",
+    "opponent": "Rimedhal 2F Soldier / Rimedhal",
+    "region": "Rimedhal",
+    "rank": "Rank B",
     "spriteAssetId": "Bdii-bnd-small-073",
     "image": "assets/cards/073-dragoon.png",
     "localFallback": "assets/cards/073-dragoon.svg"
@@ -887,6 +1106,9 @@ const bndCardData = [
     "family": "Character",
     "tier": 4,
     "effect": "Fortify Position When this card causes a neutralisation, neutralised squares become yours, and this card's non-base squares are strengthened. One-time effect. Triggered when placed. Both strengthening and weakening reduce the card to occupying its base square only.",
+    "opponent": "Horten (Gambling Hall)",
+    "region": "Savalon",
+    "rank": "Rank C",
     "spriteAssetId": "Bdii-bnd-small-074",
     "image": "assets/cards/074-horten.png",
     "localFallback": "assets/cards/074-horten.svg"
@@ -899,6 +1121,9 @@ const bndCardData = [
     "family": "Character",
     "tier": 4,
     "effect": "Fortify Position Cures and strengthens all poisoned squares, regardless of affiliation. All future poisonings will strengthen the squares instead. Permanent effect. Triggered when used.",
+    "opponent": "Selene (Halcyonia)",
+    "region": "Halcyonia",
+    "rank": "Rank B",
     "spriteAssetId": "Bdii-bnd-small-075",
     "image": "assets/cards/075-selene.png",
     "localFallback": "assets/cards/075-selene.svg"
@@ -911,6 +1136,9 @@ const bndCardData = [
     "family": "Character",
     "tier": 4,
     "effect": "Fortify Position Whenever a square is neutralised, another square is selected at random and strengthened, regardless of affiliation. Permanent effect. Triggered when used.",
+    "opponent": "Galahad (Wiswald)",
+    "region": "Wiswald",
+    "rank": "Rank A",
     "spriteAssetId": "Bdii-bnd-small-076",
     "image": "assets/cards/076-galahad.png",
     "localFallback": "assets/cards/076-galahad.svg"
@@ -923,6 +1151,9 @@ const bndCardData = [
     "family": "Job",
     "tier": 3,
     "effect": "Scorched Earth When this card is used to flank, it poisons the squares either side of its base square, regardless of affiliation. One-time effect. Triggered when placed.",
+    "opponent": "Wiswald Forest Players",
+    "region": "Wiswald",
+    "rank": "Rank B",
     "spriteAssetId": "Bdii-bnd-small-077",
     "image": "assets/cards/077-ranger.png",
     "localFallback": "assets/cards/077-ranger.svg"
@@ -935,6 +1166,9 @@ const bndCardData = [
     "family": "Job",
     "tier": 3,
     "effect": "Scorched Earth Turns all strengthened opposing squares into poisoned squared. One-time effect. Triggered when placed.",
+    "opponent": "Rimedhal / Mag Mell Opponents",
+    "region": "Rimedhal",
+    "rank": "Rank A",
     "spriteAssetId": "Bdii-bnd-small-078",
     "image": "assets/cards/078-spiritmaster.png",
     "localFallback": "assets/cards/078-spiritmaster.svg"
@@ -947,6 +1181,9 @@ const bndCardData = [
     "family": "Character",
     "tier": 4,
     "effect": "Scorched Earth Poisons one square at random at the end of each player's turn. Extended effect. Triggered when placed.",
+    "opponent": "Lady Emma (Halcyonia)",
+    "region": "Halcyonia",
+    "rank": "Rank B",
     "spriteAssetId": "Bdii-bnd-small-079",
     "image": "assets/cards/079-lady-emma.png",
     "localFallback": "assets/cards/079-lady-emma.svg"
@@ -959,6 +1196,9 @@ const bndCardData = [
     "family": "Job",
     "tier": 3,
     "effect": "Stay Hand Opponent cannot use humanoid, beast or aquatic cards next turn. One-time effect. Triggered when placed.",
+    "opponent": "Savalon Inn / Oasis Players",
+    "region": "Savalon",
+    "rank": "Rank C",
     "spriteAssetId": "Bdii-bnd-small-080",
     "image": "assets/cards/080-bard.png",
     "localFallback": "assets/cards/080-bard.svg"
@@ -971,6 +1211,9 @@ const bndCardData = [
     "family": "Job",
     "tier": 3,
     "effect": "Stay Hand Once placed, prevents any card that occupies two squares in addition to its base square from being played. Extended effect. Triggered when placed.",
+    "opponent": "Wiswald Atelier Opponents",
+    "region": "Wiswald",
+    "rank": "Rank B",
     "spriteAssetId": "Bdii-bnd-small-081",
     "image": "assets/cards/081-pictomancer.png",
     "localFallback": "assets/cards/081-pictomancer.svg"
@@ -983,6 +1226,9 @@ const bndCardData = [
     "family": "Job",
     "tier": 3,
     "effect": "Stay Hand Opponent cannot use plant, undead or demond cards next turn. One-time effect. Triggered when placed. Gains extra squares when strengthened.",
+    "opponent": "Rimedhal / Enderno Opponents",
+    "region": "Rimedhal",
+    "rank": "Rank A",
     "spriteAssetId": "Bdii-bnd-small-082",
     "image": "assets/cards/082-oracle.png",
     "localFallback": "assets/cards/082-oracle.svg"
@@ -995,6 +1241,9 @@ const bndCardData = [
     "family": "Job",
     "tier": 3,
     "effect": "Stay Hand No character cards can be placed, regardless of affiliation. Extended effect. Triggered when placed. Gains extra squares strengthened.",
+    "opponent": "Holograd / Mag Mell Opponents",
+    "region": "Holograd",
+    "rank": "Rank S",
     "spriteAssetId": "Bdii-bnd-small-083",
     "image": "assets/cards/083-hellblade.png",
     "localFallback": "assets/cards/083-hellblade.svg"
@@ -1007,6 +1256,9 @@ const bndCardData = [
     "family": "Character",
     "tier": 4,
     "effect": "Stay Hand For the rest of this battle, cards that can occupy three or more squares in addition to their base squares cannot be placed, regardless of affiliation. Permanent effect. Triggered when used.",
+    "opponent": "Adam / Rank S Opponents (Holograd)",
+    "region": "Holograd",
+    "rank": "Rank S",
     "spriteAssetId": "Bdii-bnd-small-084",
     "image": "assets/cards/084-adam.png",
     "localFallback": "assets/cards/084-adam.svg"
@@ -1019,6 +1271,9 @@ const bndCardData = [
     "family": "Job",
     "tier": 3,
     "effect": "Cleanse Cancels opponent's extended effect at random. One-time effect. Triggered when placed.",
+    "opponent": "Halcyonia Church NPC",
+    "region": "Halcyonia",
+    "rank": "Rank C",
     "spriteAssetId": "Bdii-bnd-small-085",
     "image": "assets/cards/085-white-mage.png",
     "localFallback": "assets/cards/085-white-mage.svg"
@@ -1031,6 +1286,9 @@ const bndCardData = [
     "family": "Job",
     "tier": 3,
     "effect": "Cleanse Cures all squares of poison, regardless of affiliation, and prevents any more squares from being poisoned. Extended effect. Triggered when placed.",
+    "opponent": "Enderno Opponents",
+    "region": "Enderno",
+    "rank": "Rank A",
     "spriteAssetId": "Bdii-bnd-small-086",
     "image": "assets/cards/086-salve-maker.png",
     "localFallback": "assets/cards/086-salve-maker.svg"
@@ -1043,6 +1301,9 @@ const bndCardData = [
     "family": "Job",
     "tier": 3,
     "effect": "Cleanse Neutralises all your opponent's poisoned squares. Cures and strengthens all your poisoned squares. One-time effect. Triggered when placed.",
+    "opponent": "Holograd / Mag Mell Opponents",
+    "region": "Holograd",
+    "rank": "Rank S",
     "spriteAssetId": "Bdii-bnd-small-087",
     "image": "assets/cards/087-arcanist.png",
     "localFallback": "assets/cards/087-arcanist.svg"
@@ -1055,6 +1316,9 @@ const bndCardData = [
     "family": "Character",
     "tier": 4,
     "effect": "Cleanse Cancels all Stay Hand effects, regardless of who they affect, and prevents any more Stay Hand effects from being triggered. Permanent effect. Triggered when used.",
+    "opponent": "Glenn (Rimedhal)",
+    "region": "Rimedhal",
+    "rank": "Rank B",
     "spriteAssetId": "Bdii-bnd-small-088",
     "image": "assets/cards/088-glenn.png",
     "localFallback": "assets/cards/088-glenn.svg"
@@ -1067,6 +1331,9 @@ const bndCardData = [
     "family": "Character",
     "tier": 4,
     "effect": "Cleanse Once placed, triggers when the total number of occupied squares reaches thirteen. Cancels all opponent's extended effects, along with all permanent effects. One-time effect.",
+    "opponent": "Domenic (Rimedhal)",
+    "region": "Rimedhal",
+    "rank": "Rank A",
     "spriteAssetId": "Bdii-bnd-small-089",
     "image": "assets/cards/089-domenic.png",
     "localFallback": "assets/cards/089-domenic.svg"
@@ -1079,6 +1346,9 @@ const bndCardData = [
     "family": "Character",
     "tier": 4,
     "effect": "Cleanse The Counter effect is not triggered by placing this card. One of your opponent's Counter effects is selected at random and cancelled. One-time effect. Triggered when placed.",
+    "opponent": "Holograd Soldier / Rimedhal",
+    "region": "Holograd",
+    "rank": "Rank A",
     "spriteAssetId": "Bdii-bnd-small-090",
     "image": "assets/cards/090-marla.png",
     "localFallback": "assets/cards/090-marla.svg"
@@ -1091,6 +1361,9 @@ const bndCardData = [
     "family": "Job",
     "tier": 3,
     "effect": "Counter Opponent cannot see this card's token. When opponent places a character card, that card's effects are cancelled, and all of its non-base squares become yours. Extended effect. Triggered when placed.",
+    "opponent": "Halcyonia Palace Players",
+    "region": "Halcyonia",
+    "rank": "Rank C",
     "spriteAssetId": "Bdii-bnd-small-091",
     "image": "assets/cards/091-monk.png",
     "localFallback": "assets/cards/091-monk.svg"
@@ -1103,6 +1376,9 @@ const bndCardData = [
     "family": "Job",
     "tier": 3,
     "effect": "Counter Opponent cannot see this card's token. When opponent plays a card with a Stay Hand effect, its effects are cancelled, and the card's base square becomes yours. Extended effect. Triggered when placed.",
+    "opponent": "Savalon Gaming Hall Opponents",
+    "region": "Savalon",
+    "rank": "Rank C",
     "spriteAssetId": "Bdii-bnd-small-092",
     "image": "assets/cards/092-thief.png",
     "localFallback": "assets/cards/092-thief.svg"
@@ -1115,6 +1391,9 @@ const bndCardData = [
     "family": "Character",
     "tier": 4,
     "effect": "Counter Opponent can see this card. Triggered when one of your squares is flanked. Causes the flanking to affect this card's base square instead. Extended effect. Triggered when placed.",
+    "opponent": "Dag (Halcyonia)",
+    "region": "Halcyonia",
+    "rank": "Rank B",
     "spriteAssetId": "Bdii-bnd-small-093",
     "image": "assets/cards/093-dag.png",
     "localFallback": "assets/cards/093-dag.svg"
@@ -1127,6 +1406,9 @@ const bndCardData = [
     "family": "Character",
     "tier": 4,
     "effect": "Counter Opponent cannot see this card's token. Monster cards placed by opponent are weakened. Extended effect. Triggered when placed.",
+    "opponent": "Roddy (Wiswald Research Institute)",
+    "region": "Wiswald",
+    "rank": "Rank B",
     "spriteAssetId": "Bdii-bnd-small-094",
     "image": "assets/cards/094-roddy.png",
     "localFallback": "assets/cards/094-roddy.svg"
@@ -1139,6 +1421,9 @@ const bndCardData = [
     "family": "Character",
     "tier": 4,
     "effect": "Counter Opponent cannot see this card's token. When conditions for defeat are met, two cards are added to each player's hand, and the game continues. Extended effect. Triggered when placed.",
+    "opponent": "Vigintio (Holograd)",
+    "region": "Holograd",
+    "rank": "Rank A",
     "spriteAssetId": "Bdii-bnd-small-095",
     "image": "assets/cards/095-vigintio.png",
     "localFallback": "assets/cards/095-vigintio.svg"
@@ -1151,6 +1436,9 @@ const bndCardData = [
     "family": "Job",
     "tier": 3,
     "effect": "Territorial Gains Every square neutralised during your turn results in you occupying a square above this card's base square. Ignores neutralisations caused by this card's effect. Extended effect. Triggered when placed.",
+    "opponent": "Savalon Gaming Hall Opponents",
+    "region": "Savalon",
+    "rank": "Rank C",
     "spriteAssetId": "Bdii-bnd-small-096",
     "image": "assets/cards/096-black-mage.png",
     "localFallback": "assets/cards/096-black-mage.svg"
@@ -1163,6 +1451,9 @@ const bndCardData = [
     "family": "Job",
     "tier": 3,
     "effect": "Territorial Gains When this card causes a neutralisation, the squares to the left, right, and above its base square become yours. One-time effect. Triggered when placed.",
+    "opponent": "Rimedhal / Holograd Opponents",
+    "region": "Rimedhal",
+    "rank": "Rank A",
     "spriteAssetId": "Bdii-bnd-small-097",
     "image": "assets/cards/097-swordmaster.png",
     "localFallback": "assets/cards/097-swordmaster.svg"
@@ -1175,6 +1466,9 @@ const bndCardData = [
     "family": "Character",
     "tier": 4,
     "effect": "Territorial Gains At the end of opponent's turn, a neutral square is selected at random, and becomes yours. Extended effect. Triggered when placed.",
+    "opponent": "Martha (Rimedhal)",
+    "region": "Rimedhal",
+    "rank": "Rank B",
     "spriteAssetId": "Bdii-bnd-small-098",
     "image": "assets/cards/098-martha.png",
     "localFallback": "assets/cards/098-martha.svg"
@@ -1187,6 +1481,9 @@ const bndCardData = [
     "family": "Job",
     "tier": 3,
     "effect": "Brave Once placed, only triggered when you have three cards left in your hand. Allows you to play an extra card—character cards only. One-time effect.",
+    "opponent": "Rimedhal / Wiswald Opponents",
+    "region": "Wiswald",
+    "rank": "Rank B",
     "spriteAssetId": "Bdii-bnd-small-099",
     "image": "assets/cards/099-red-mage.png",
     "localFallback": "assets/cards/099-red-mage.svg"
@@ -1199,6 +1496,9 @@ const bndCardData = [
     "family": "Job",
     "tier": 3,
     "effect": "Brave Once placed, triggered when you have two cards left in your hand. Allows you to place an extra card. One-time effect.",
+    "opponent": "Sir Sloan / Mag Mell Fairy",
+    "region": "Mag Mell",
+    "rank": "Rank S",
     "spriteAssetId": "Bdii-bnd-small-100",
     "image": "assets/cards/100-bravebearer.png",
     "localFallback": "assets/cards/100-bravebearer.svg"
@@ -1211,6 +1511,9 @@ const bndCardData = [
     "family": "Character",
     "tier": 4,
     "effect": "Brave Opponent cannot see this card's token. Triggered when opponent flanks a square. Opponent must then play another card. Extended effect.",
+    "opponent": "Sir Sloan (Mag Mell)",
+    "region": "Mag Mell",
+    "rank": "Rank S",
     "spriteAssetId": "Bdii-bnd-small-101",
     "image": "assets/cards/101-sir-sloan.png",
     "localFallback": "assets/cards/101-sir-sloan.svg"
@@ -1223,6 +1526,9 @@ const bndCardData = [
     "family": "Job",
     "tier": 3,
     "effect": "Default Card is returned to your hand at the end of the turn. Effect triggered only when you are playing first, and only once per battle.",
+    "opponent": "Wiswald Opponents",
+    "region": "Wiswald",
+    "rank": "Rank B",
     "spriteAssetId": "Bdii-bnd-small-102",
     "image": "assets/cards/102-shieldmaster.png",
     "localFallback": "assets/cards/102-shieldmaster.svg"
@@ -1235,6 +1541,9 @@ const bndCardData = [
     "family": "Job",
     "tier": 3,
     "effect": "Reversal Selects an opponent's square at random and swaps it with this card's base square. One-time effect. Triggered when placed.",
+    "opponent": "Shirley (Savalon Gaming Hall)",
+    "region": "Savalon",
+    "rank": "Rank C",
     "spriteAssetId": "Bdii-bnd-small-103",
     "image": "assets/cards/103-gambler.png",
     "localFallback": "assets/cards/103-gambler.svg"
@@ -1247,6 +1556,9 @@ const bndCardData = [
     "family": "Character",
     "tier": 5,
     "effect": "No Man's Land When this card is placed, five opposing squares and two of your squares are selected at random and neutralised, as well as this card's base square. One-time effect. Triggered when placed.",
+    "opponent": "Gladys (Enderno)",
+    "region": "Enderno",
+    "rank": "Rank A",
     "spriteAssetId": "Bdii-bnd-small-104",
     "image": "assets/cards/104-gladys.png",
     "localFallback": "assets/cards/104-gladys.svg"
@@ -1259,6 +1571,9 @@ const bndCardData = [
     "family": "Job",
     "tier": 3,
     "effect": "The Long Game Cannot be strengthened until card binder is complete, at which point it is permanently strengthened.",
+    "opponent": "Starter Deck & All-105 Card Mastery",
+    "region": "Halcyonia",
+    "rank": "Starter",
     "spriteAssetId": "Bdii-bnd-small-105",
     "image": "assets/cards/105-freelancer.png",
     "localFallback": "assets/cards/105-freelancer.svg"
