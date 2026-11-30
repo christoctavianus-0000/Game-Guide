@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { and, asc, desc, eq, ilike, inArray, or } from 'drizzle-orm';
+import { and, asc, desc, eq, ilike, inArray, ne, or } from 'drizzle-orm';
 import { getDb } from '@/db';
 import { buildVotes, builds, entities, user } from '@/db/schema';
 
@@ -247,6 +247,11 @@ export function buildEntityHref(
   slug: string,
   data?: Record<string, unknown>
 ): string | null {
+  if (gameSlug === 'digimon') {
+    if (kind === 'card') return `/digimon/cards/${encodeURIComponent(slug)}`;
+    if (kind === 'fusion_config') return '/digimon/fusion';
+    return null;
+  }
   if (gameSlug !== 'bd2') return null;
   const name = typeof data?.name === 'string' ? data.name : '';
   switch (kind) {
@@ -402,6 +407,8 @@ export async function searchEntities(options: {
       ];
       if (options.kind && options.kind !== 'all') {
         conditions.push(eq(entities.kind, options.kind));
+      } else if (game === 'digimon') {
+        conditions.push(ne(entities.kind, 'fusion_config'));
       }
 
       const rows = await db
@@ -441,6 +448,32 @@ export async function searchEntities(options: {
 
   const lower = query.toLowerCase();
   const results: SearchResultItem[] = [];
+
+  if (game === 'digimon') {
+    const digimonPath = path.resolve(process.cwd(), '..', 'Digimon Card Battle', 'allCards.json');
+    if (fs.existsSync(digimonPath)) {
+      const digiCards = JSON.parse(fs.readFileSync(digimonPath, 'utf8')) as Record<string, unknown>[];
+      for (const c of digiCards) {
+        if (results.length >= limit) break;
+        const no = String(c.no ?? '').padStart(3, '0');
+        const name = String(c.name ?? '');
+        const slug = `${no}-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}`;
+        if (JSON.stringify(c).toLowerCase().includes(lower)) {
+          results.push({
+            id: `digimon:card:${slug}`,
+            gameSlug: 'digimon',
+            kind: 'card',
+            slug,
+            name,
+            category: String(c.specialty ?? 'Option'),
+            summary: `#${no} Lv.${String(c.level ?? '-')} ${String(c.specialty ?? 'Option')}${c.hp ? ` · HP ${String(c.hp)}` : ''}`,
+            href: `/digimon/cards/${encodeURIComponent(slug)}`,
+          });
+        }
+      }
+    }
+    return { items: results, source: 'json-fallback' };
+  }
 
   const pushIfMatch = (
     kind: string,

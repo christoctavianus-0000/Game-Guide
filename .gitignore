@@ -9,4 +9,6 @@ web/.env
 web/.env*.local
 web/.neon
 web/public/assets/bd2/
+web/public/assets/digimon/
+web/public/assets/octopath/
 

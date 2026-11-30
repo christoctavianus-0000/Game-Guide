@@ -581,3 +581,139 @@ a {
     scroll-behavior: auto !important;
   }
 }
+
+/* Per-game accent themes */
+[data-game='digimon'] {
+  --crystal: #22d3ee;
+  --crystal-glow: rgba(34, 211, 238, 0.24);
+  --border-crystal: rgba(34, 211, 238, 0.48);
+  --gold: #fb923c;
+  --gold-soft: rgba(251, 146, 60, 0.14);
+  --border-gold: rgba(251, 146, 60, 0.45);
+}
+
+[data-theme='light'] [data-game='digimon'] {
+  --crystal: #0891b2;
+  --crystal-glow: rgba(8, 145, 178, 0.18);
+  --border-crystal: rgba(8, 145, 178, 0.45);
+  --gold: #ea580c;
+  --gold-soft: rgba(234, 88, 12, 0.12);
+  --border-gold: rgba(234, 88, 12, 0.42);
+}
+
+[data-game='octopath'] {
+  --crystal: #f59e0b;
+  --crystal-glow: rgba(245, 158, 11, 0.22);
+  --border-crystal: rgba(245, 158, 11, 0.45);
+  --gold: #fb7185;
+  --gold-soft: rgba(251, 113, 133, 0.14);
+  --border-gold: rgba(251, 113, 133, 0.45);
+}
+
+[data-theme='light'] [data-game='octopath'] {
+  --crystal: #b45309;
+  --crystal-glow: rgba(180, 83, 9, 0.18);
+  --border-crystal: rgba(180, 83, 9, 0.42);
+  --gold: #be123c;
+  --gold-soft: rgba(190, 18, 60, 0.12);
+  --border-gold: rgba(190, 18, 60, 0.42);
+}
+
+/* Compact Game Switcher & Digimon UI utilities */
+.game-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.22rem;
+  border-radius: 9px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.game-switch-pill {
+  padding: 0.24rem 0.58rem;
+  border-radius: 6px;
+  font-family: var(--font-tech), system-ui, sans-serif;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.game-switch-pill:hover {
+  color: var(--text-primary);
+  background: var(--bg-surface-hover);
+}
+
+.game-switch-pill.active {
+  color: var(--crystal);
+  background: color-mix(in srgb, var(--crystal) 16%, transparent);
+}
+
+.spec-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.16rem 0.55rem;
+  border-radius: 6px;
+  font-family: var(--font-tech), system-ui, sans-serif;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border: 1px solid var(--border-card);
+}
+
+.spec-fire {
+  color: #f87171;
+  background: rgba(248, 113, 113, 0.14);
+  border-color: rgba(248, 113, 113, 0.4);
+}
+
+.spec-ice {
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.4);
+}
+
+.spec-nature {
+  color: #34d399;
+  background: rgba(52, 211, 153, 0.14);
+  border-color: rgba(52, 211, 153, 0.4);
+}
+
+.spec-darkness {
+  color: #c084fc;
+  background: rgba(192, 132, 252, 0.14);
+  border-color: rgba(192, 132, 252, 0.4);
+}
+
+.spec-rare {
+  color: #fbbf24;
+  background: rgba(251, 191, 36, 0.14);
+  border-color: rgba(251, 191, 36, 0.4);
+}
+
+.spec-option {
+  color: #cbd5e1;
+  background: rgba(148, 163, 184, 0.14);
+  border-color: rgba(148, 163, 184, 0.35);
+}
+
+[data-theme='light'] .spec-fire { color: #dc2626; }
+[data-theme='light'] .spec-ice { color: #0284c7; }
+[data-theme='light'] .spec-nature { color: #059669; }
+[data-theme='light'] .spec-darkness { color: #7e22ce; }
+[data-theme='light'] .spec-rare { color: #b45309; }
+[data-theme='light'] .spec-option { color: #475569; }
+
+.attack-inline-icon {
+  width: 15px;
+  height: 15px;
+  display: inline-block;
+  vertical-align: -2px;
+  margin: 0 2px;
+}
