@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Cinzel, Inter, Rajdhani } from 'next/font/google';
+import { BookmarksProvider } from '@/components/BookmarksProvider';
 import './globals.css';
 
 const cinzel = Cinzel({
@@ -55,7 +56,7 @@ export default function RootLayout({
         <a className="skip-link" href="#main-content">
           Skip to main content
         </a>
-        {children}
+        <BookmarksProvider>{children}</BookmarksProvider>
         <footer className="site-footer">
           Game Guide Full-Stack Pilot · Next.js App Router + Drizzle + PostgreSQL + Better Auth
         </footer>

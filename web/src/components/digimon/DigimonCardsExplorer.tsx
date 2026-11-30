@@ -3,19 +3,42 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { BookmarkButton } from '@/components/BookmarkButton';
+import { useBookmarks } from '@/components/BookmarksProvider';
 import { SearchInput } from '@/components/SearchInput';
+import { useViewMode, ViewModeToggle } from '@/components/ViewModeToggle';
 import { AttackText } from '@/components/digimon/AttackText';
 import type { DigimonCardRecord } from '@/lib/digimon-fusion';
 
-const SPECIALTIES = ['all', 'Fire', 'Ice', 'Nature', 'Darkness', 'Rare', 'Option'] as const;
-const LEVELS = ['all', 'R', 'R P', 'C', 'U', 'A', 'Option'] as const;
-const SORTS = [
-  { value: 'no', label: 'Sort: Card #' },
-  { value: 'name', label: 'Sort: Name' },
-  { value: 'hp', label: 'Sort: Highest HP' },
-  { value: 'mat', label: 'Sort: Material Value' },
-  { value: 'res', label: 'Sort: Result Value' },
+const CATEGORY_TABS = [
+  { key: 'all', label: 'All Cards', icon: '/assets/digimon/ui/spec-all.svg' },
+  { key: 'Fire', label: 'Fire', icon: '/assets/digimon/ui/spec-fire.svg' },
+  { key: 'Ice', label: 'Ice', icon: '/assets/digimon/ui/spec-ice.svg' },
+  { key: 'Nature', label: 'Nature', icon: '/assets/digimon/ui/spec-nature.svg' },
+  { key: 'Darkness', label: 'Darkness', icon: '/assets/digimon/ui/spec-darkness.svg' },
+  { key: 'Rare', label: 'Rare', icon: '/assets/digimon/ui/spec-rare.svg' },
+  { key: 'Partner', label: 'Partner', icon: '/assets/digimon/ui/spec-partner.svg' },
+  { key: 'Option', label: 'Option', icon: '/assets/digimon/ui/spec-option.svg' },
 ] as const;
+
+const LEVELS = ['all', 'U', 'C', 'R', 'A', 'R P', 'Option'] as const;
+
+type SortField =
+  | 'no'
+  | 'name'
+  | 'level'
+  | 'specialty'
+  | 'hp'
+  | 'dp'
+  | 'plusP'
+  | 'circle'
+  | 'triangle'
+  | 'x'
+  | 'support';
+
+function numOrNeg(v: unknown): number {
+  const n = parseInt(String(v ?? ''), 10);
+  return Number.isNaN(n) ? -1 : n;
+}
 
 export function DigimonCardsExplorer({
   cards,
@@ -26,25 +49,44 @@ export function DigimonCardsExplorer({
   initialSpecialty?: string;
   initialQuery?: string;
 }) {
+  const [viewMode, setViewMode] = useViewMode('digimon_view_cards', 'table');
+  const { isBookmarked, countByPrefix } = useBookmarks();
+
   const [search, setSearch] = useState(initialQuery);
-  const [specialty, setSpecialty] = useState<string>(
-    SPECIALTIES.includes(initialSpecialty as (typeof SPECIALTIES)[number])
-      ? initialSpecialty
+  const [category, setCategory] = useState<string>(
+    CATEGORY_TABS.some((t) => t.key.toLowerCase() === initialSpecialty.toLowerCase())
+      ? CATEGORY_TABS.find((t) => t.key.toLowerCase() === initialSpecialty.toLowerCase())!.key
       : 'all'
   );
   const [level, setLevel] = useState<string>('all');
-  const [sortBy, setSortBy] = useState<(typeof SORTS)[number]['value']>('no');
+  const [favOnly, setFavOnly] = useState(false);
+  const [sortBy, setSortBy] = useState<SortField>('no');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
+
+  const favCount = countByPrefix('digimon:card:');
+
+  const catCounts = useMemo(() => {
+    const counts: Record<string, number> = { all: cards.length };
+    for (const c of cards) {
+      const cat = c.category || (c.level === 'R P' ? 'Partner' : c.specialty);
+      counts[cat] = (counts[cat] ?? 0) + 1;
+    }
+    return counts;
+  }, [cards]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     const list = cards.filter((c) => {
-      if (specialty !== 'all' && c.specialty !== specialty) return false;
+      if (favOnly && !isBookmarked(`digimon:card:${c.slug}`)) return false;
+      const cardCat = c.category || (c.level === 'R P' ? 'Partner' : c.specialty);
+      if (category !== 'all' && cardCat.toLowerCase() !== category.toLowerCase()) return false;
       if (level !== 'all' && c.level !== level) return false;
       if (!q) return true;
-      const hay = [
+      return [
         c.no,
         c.name,
         c.specialty,
+        cardCat,
         c.level,
         c.circle,
         c.triangle,
@@ -53,42 +95,79 @@ export function DigimonCardsExplorer({
         c.effect,
       ]
         .join(' ')
-        .toLowerCase();
-      return hay.includes(q);
+        .toLowerCase()
+        .includes(q);
     });
 
-    const numOrNeg = (v: unknown) => {
-      const n = parseInt(String(v ?? ''), 10);
-      return Number.isNaN(n) ? -1 : n;
-    };
-
+    const dir = sortDir === 'asc' ? 1 : -1;
     return [...list].sort((a, b) => {
-      switch (sortBy) {
-        case 'name':
-          return a.name.localeCompare(b.name);
-        case 'hp':
-          return numOrNeg(b.hp) - numOrNeg(a.hp) || a.no.localeCompare(b.no);
-        case 'mat':
-          return numOrNeg(b.materialValue) - numOrNeg(a.materialValue) || a.no.localeCompare(b.no);
-        case 'res':
-          return numOrNeg(b.resultValue) - numOrNeg(a.resultValue) || a.no.localeCompare(b.no);
-        default:
-          return a.no.localeCompare(b.no);
+      let cmp = 0;
+      if (sortBy === 'no' || sortBy === 'hp' || sortBy === 'dp' || sortBy === 'plusP') {
+        cmp = numOrNeg(a[sortBy]) - numOrNeg(b[sortBy]);
+      } else {
+        cmp = String(a[sortBy] ?? '').localeCompare(String(b[sortBy] ?? ''));
       }
+      if (cmp === 0) cmp = numOrNeg(a.no) - numOrNeg(b.no);
+      return cmp * dir;
     });
-  }, [cards, search, specialty, level, sortBy]);
+  }, [cards, search, category, level, favOnly, sortBy, sortDir, isBookmarked]);
+
+  function toggleSort(field: SortField) {
+    if (sortBy === field) {
+      setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
+    } else {
+      setSortBy(field);
+      setSortDir(field === 'hp' || field === 'dp' || field === 'plusP' ? 'desc' : 'asc');
+    }
+  }
 
   return (
     <>
+      <div className="cat-tabs" role="tablist" aria-label="Digimon card categories">
+        {CATEGORY_TABS.map((t) => (
+          <button
+            key={t.key}
+            type="button"
+            role="tab"
+            aria-selected={!favOnly && category === t.key}
+            className={`cat-tab ${!favOnly && category === t.key ? 'active' : ''}`}
+            onClick={() => {
+              setFavOnly(false);
+              setCategory(t.key);
+            }}
+          >
+            <img src={t.icon} alt="" width={16} height={16} aria-hidden="true" />
+            <span>{t.label}</span>
+            <span className="cat-count">{catCounts[t.key] ?? 0}</span>
+          </button>
+        ))}
+
+        <button
+          type="button"
+          className={`cat-tab ${favOnly ? 'active' : ''}`}
+          aria-pressed={favOnly}
+          onClick={() => setFavOnly((v) => !v)}
+          style={
+            favOnly
+              ? { borderColor: 'var(--border-gold)', color: 'var(--gold)', background: 'var(--gold-soft)' }
+              : undefined
+          }
+        >
+          <span aria-hidden="true">★</span>
+          <span>Bookmarks</span>
+          <span className="cat-count">{favCount}</span>
+        </button>
+      </div>
+
       <section className="filter-card" aria-label="Filter Digimon cards">
         <div
           className="filter-grid"
-          style={{ gridTemplateColumns: 'minmax(210px, 1fr) minmax(135px, 170px) minmax(150px, 195px)' }}
+          style={{ gridTemplateColumns: 'minmax(210px, 1fr) minmax(135px, 175px) minmax(150px, 200px)' }}
         >
           <SearchInput
             value={search}
             onChange={setSearch}
-            placeholder="Search card #, name, attack, support effect..."
+            placeholder="Search card #, name, attack, or support effect..."
             ariaLabel="Search Digimon cards"
           />
 
@@ -109,137 +188,271 @@ export function DigimonCardsExplorer({
           <select
             className="search-input"
             style={{ paddingLeft: '0.85rem' }}
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as (typeof SORTS)[number]['value'])}
+            value={`${sortBy}:${sortDir}`}
+            onChange={(e) => {
+              const [k, d] = e.target.value.split(':');
+              setSortBy(k as SortField);
+              setSortDir(d as 'asc' | 'desc');
+            }}
             aria-label="Sort Digimon cards"
           >
-            {SORTS.map((s) => (
-              <option key={s.value} value={s.value}>
-                {s.label}
-              </option>
-            ))}
+            <option value="no:asc">Sort: Card # (Low → High)</option>
+            <option value="no:desc">Sort: Card # (High → Low)</option>
+            <option value="name:asc">Sort: Name (A → Z)</option>
+            <option value="hp:desc">Sort: Highest HP</option>
+            <option value="dp:desc">Sort: Highest DP</option>
+            <option value="plusP:desc">Sort: Highest +P</option>
           </select>
         </div>
 
-        <div className="filter-pills" style={{ marginTop: '0.85rem' }} role="group" aria-label="Filter by specialty">
-          {SPECIALTIES.map((sp) => (
-            <button
-              key={sp}
-              type="button"
-              className={`filter-pill ${specialty === sp ? 'active' : ''}`}
-              onClick={() => setSpecialty(sp)}
-            >
-              {sp === 'all' ? 'All Specialties' : sp}
-            </button>
-          ))}
-        </div>
-
-        <div style={{ marginTop: '0.85rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.86rem', color: 'var(--text-muted)' }}>
+        <div style={{ marginTop: '0.85rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.65rem', fontSize: '0.86rem', color: 'var(--text-muted)' }}>
           <span>
             Showing <strong style={{ color: 'var(--text-primary)' }}>{filtered.length}</strong> of {cards.length} cards
           </span>
-          {(search || specialty !== 'all' || level !== 'all') && (
-            <button
-              type="button"
-              className="btn-ghost"
-              onClick={() => {
-                setSearch('');
-                setSpecialty('all');
-                setLevel('all');
-              }}
-            >
-              Reset Filters
-            </button>
-          )}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+            {(search || category !== 'all' || level !== 'all' || favOnly) && (
+              <button
+                type="button"
+                className="btn-ghost"
+                onClick={() => {
+                  setSearch('');
+                  setCategory('all');
+                  setLevel('all');
+                  setFavOnly(false);
+                }}
+              >
+                Reset
+              </button>
+            )}
+            <ViewModeToggle mode={viewMode} onChange={setViewMode} />
+          </div>
         </div>
       </section>
 
-      <section className="card-grid" aria-label="Digimon cards grid">
-        {filtered.map((card) => (
-          <article key={card.slug} className="codex-card codex-card-interactive" style={{ gap: '0.7rem' }}>
-            <div style={{ display: 'flex', gap: '0.85rem', alignItems: 'flex-start' }}>
-              {card.imagePath && (
-                <Link href={`/digimon/cards/${card.slug}`} style={{ flexShrink: 0 }}>
-                  <img
-                    src={card.imagePath}
-                    alt={`${card.name} card`}
-                    width={74}
-                    height={92}
-                    loading="lazy"
-                    style={{
-                      width: '74px',
-                      height: '92px',
-                      objectFit: 'cover',
-                      borderRadius: '8px',
-                      border: '1px solid var(--border-card)',
-                    }}
-                  />
-                </Link>
-              )}
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                    #{card.no} · Lv.{card.level}
-                  </span>
-                  <span className={`spec-badge spec-${card.specialty.toLowerCase()}`}>{card.specialty}</span>
-                </div>
-                <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.12rem', marginTop: '0.2rem' }}>
-                  <Link href={`/digimon/cards/${card.slug}`} style={{ color: 'var(--text-primary)' }}>
-                    {card.name}
+      {filtered.length === 0 ? (
+        <div className="codex-card" style={{ textAlign: 'center', padding: '2.5rem' }}>
+          <p style={{ color: 'var(--text-secondary)', marginBottom: '0.75rem' }}>No cards match your criteria.</p>
+          <button
+            type="button"
+            className="btn-primary"
+            style={{ alignSelf: 'center' }}
+            onClick={() => {
+              setSearch('');
+              setCategory('all');
+              setLevel('all');
+              setFavOnly(false);
+            }}
+          >
+            Reset Filters
+          </button>
+        </div>
+      ) : viewMode === 'table' ? (
+        <div className="table-wrap">
+          <table className="codex-table" aria-label="Digimon Card Battle sortable table">
+            <thead>
+              <tr>
+                <th>
+                  <button type="button" className={`th-sort-btn ${sortBy === 'no' ? 'active' : ''}`} onClick={() => toggleSort('no')}>
+                    No. {sortBy === 'no' ? (sortDir === 'asc' ? '▲' : '▼') : '↕'}
+                  </button>
+                </th>
+                <th>Icon</th>
+                <th>
+                  <button type="button" className={`th-sort-btn ${sortBy === 'name' ? 'active' : ''}`} onClick={() => toggleSort('name')}>
+                    Name {sortBy === 'name' ? (sortDir === 'asc' ? '▲' : '▼') : '↕'}
+                  </button>
+                </th>
+                <th>
+                  <button type="button" className={`th-sort-btn ${sortBy === 'level' ? 'active' : ''}`} onClick={() => toggleSort('level')}>
+                    Lv {sortBy === 'level' ? (sortDir === 'asc' ? '▲' : '▼') : '↕'}
+                  </button>
+                </th>
+                <th>
+                  <button type="button" className={`th-sort-btn ${sortBy === 'specialty' ? 'active' : ''}`} onClick={() => toggleSort('specialty')}>
+                    Specialty {sortBy === 'specialty' ? (sortDir === 'asc' ? '▲' : '▼') : '↕'}
+                  </button>
+                </th>
+                <th>
+                  <button type="button" className={`th-sort-btn ${sortBy === 'hp' ? 'active' : ''}`} onClick={() => toggleSort('hp')}>
+                    HP {sortBy === 'hp' ? (sortDir === 'asc' ? '▲' : '▼') : '↕'}
+                  </button>
+                </th>
+                <th>
+                  <button type="button" className={`th-sort-btn ${sortBy === 'dp' ? 'active' : ''}`} onClick={() => toggleSort('dp')}>
+                    DP {sortBy === 'dp' ? (sortDir === 'asc' ? '▲' : '▼') : '↕'}
+                  </button>
+                </th>
+                <th>
+                  <button type="button" className={`th-sort-btn ${sortBy === 'plusP' ? 'active' : ''}`} onClick={() => toggleSort('plusP')}>
+                    +P {sortBy === 'plusP' ? (sortDir === 'asc' ? '▲' : '▼') : '↕'}
+                  </button>
+                </th>
+                <th>
+                  <button type="button" className={`th-sort-btn ${sortBy === 'circle' ? 'active' : ''}`} onClick={() => toggleSort('circle')}>
+                    <img src="/assets/digimon/ui/circle.svg" alt="Circle" width={14} height={14} /> Attack {sortBy === 'circle' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
+                  </button>
+                </th>
+                <th>
+                  <button type="button" className={`th-sort-btn ${sortBy === 'triangle' ? 'active' : ''}`} onClick={() => toggleSort('triangle')}>
+                    <img src="/assets/digimon/ui/triangle.svg" alt="Triangle" width={14} height={14} /> Attack {sortBy === 'triangle' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
+                  </button>
+                </th>
+                <th>
+                  <button type="button" className={`th-sort-btn ${sortBy === 'x' ? 'active' : ''}`} onClick={() => toggleSort('x')}>
+                    <img src="/assets/digimon/ui/x.svg" alt="X" width={14} height={14} /> Attack {sortBy === 'x' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
+                  </button>
+                </th>
+                <th>
+                  <button type="button" className={`th-sort-btn ${sortBy === 'support' ? 'active' : ''}`} onClick={() => toggleSort('support')}>
+                    Support / Effect {sortBy === 'support' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
+                  </button>
+                </th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((card) => (
+                <tr key={card.slug}>
+                  <td style={{ fontFamily: 'var(--font-mono)', whiteSpace: 'nowrap', color: 'var(--text-muted)' }}>
+                    #{card.no}
+                  </td>
+                  <td>
+                    {card.imagePath && (
+                      <Link href={`/digimon/cards/${card.slug}`}>
+                        <img
+                          src={card.imagePath}
+                          alt={card.name}
+                          width={34}
+                          height={42}
+                          loading="lazy"
+                          style={{ width: '34px', height: '42px', objectFit: 'cover', borderRadius: '5px' }}
+                        />
+                      </Link>
+                    )}
+                  </td>
+                  <td style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>
+                    <Link href={`/digimon/cards/${card.slug}`} style={{ color: 'var(--crystal)' }}>
+                      {card.name}
+                    </Link>
+                  </td>
+                  <td style={{ whiteSpace: 'nowrap' }}>
+                    <span className="role-badge">{card.level || '—'}</span>
+                  </td>
+                  <td style={{ whiteSpace: 'nowrap' }}>
+                    <span className={`spec-badge spec-${card.specialty.toLowerCase()}`}>
+                      {card.specialty}
+                    </span>
+                  </td>
+                  <td style={{ fontFamily: 'var(--font-tech)', fontWeight: 700, whiteSpace: 'nowrap' }}>{card.hp || '—'}</td>
+                  <td style={{ fontFamily: 'var(--font-tech)', whiteSpace: 'nowrap' }}>{card.dp || '—'}</td>
+                  <td style={{ fontFamily: 'var(--font-tech)', whiteSpace: 'nowrap' }}>{card.plusP || '—'}</td>
+                  <td style={{ fontSize: '0.8rem', minWidth: '130px' }}>
+                    <AttackText text={card.circle} />
+                  </td>
+                  <td style={{ fontSize: '0.8rem', minWidth: '130px' }}>
+                    <AttackText text={card.triangle} />
+                  </td>
+                  <td style={{ fontSize: '0.8rem', minWidth: '130px' }}>
+                    <AttackText text={card.x} />
+                  </td>
+                  <td style={{ fontSize: '0.8rem', minWidth: '190px', color: 'var(--text-secondary)' }}>
+                    <AttackText text={card.effect || card.support} />
+                  </td>
+                  <td style={{ whiteSpace: 'nowrap' }}>
+                    <div style={{ display: 'inline-flex', gap: '0.35rem', alignItems: 'center' }}>
+                      <Link
+                        href={`/digimon/fusion?card=${encodeURIComponent(card.name)}`}
+                        className="btn-ghost"
+                        style={{ padding: '0.24rem 0.5rem', fontSize: '0.74rem' }}
+                      >
+                        Fuse →
+                      </Link>
+                      <BookmarkButton entityId={`digimon:card:${card.slug}`} compact />
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <section className="card-grid" aria-label="Digimon cards grid">
+          {filtered.map((card) => (
+            <article key={card.slug} className="codex-card codex-card-interactive" style={{ gap: '0.7rem' }}>
+              <div style={{ display: 'flex', gap: '0.85rem', alignItems: 'flex-start' }}>
+                {card.imagePath && (
+                  <Link href={`/digimon/cards/${card.slug}`} style={{ flexShrink: 0 }}>
+                    <img
+                      src={card.imagePath}
+                      alt={`${card.name} card`}
+                      width={74}
+                      height={92}
+                      loading="lazy"
+                      style={{
+                        width: '74px',
+                        height: '92px',
+                        objectFit: 'cover',
+                        borderRadius: '8px',
+                        border: '1px solid var(--border-card)',
+                      }}
+                    />
                   </Link>
-                </h2>
-                {card.specialty !== 'Option' ? (
-                  <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '0.25rem' }}>
-                    HP <strong>{card.hp || '—'}</strong> · DP <strong>{card.dp || '—'}</strong> · +P <strong>{card.plusP || '—'}</strong>
-                  </p>
-                ) : (
-                  <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>Option Card</p>
                 )}
-              </div>
-            </div>
-
-            {card.specialty !== 'Option' ? (
-              <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.2rem' }}>
-                <div>
-                  <strong style={{ color: 'var(--text-muted)' }}>◯ </strong>
-                  <AttackText text={card.circle} />
-                </div>
-                <div>
-                  <strong style={{ color: 'var(--text-muted)' }}>△ </strong>
-                  <AttackText text={card.triangle} />
-                </div>
-                <div>
-                  <strong style={{ color: 'var(--text-muted)' }}>✕ </strong>
-                  <AttackText text={card.x} />
-                </div>
-                {card.support && (
-                  <div style={{ marginTop: '0.2rem', color: 'var(--crystal)' }}>
-                    <strong>Support: </strong>
-                    <AttackText text={card.support} />
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                      #{card.no} · Lv.{card.level}
+                    </span>
+                    <span className={`spec-badge spec-${card.specialty.toLowerCase()}`}>{card.specialty}</span>
                   </div>
-                )}
+                  <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.12rem', marginTop: '0.2rem' }}>
+                    <Link href={`/digimon/cards/${card.slug}`} style={{ color: 'var(--text-primary)' }}>
+                      {card.name}
+                    </Link>
+                  </h2>
+                  {card.specialty !== 'Option' ? (
+                    <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '0.25rem' }}>
+                      HP <strong>{card.hp || '—'}</strong> · DP <strong>{card.dp || '—'}</strong> · +P <strong>{card.plusP || '—'}</strong>
+                    </p>
+                  ) : (
+                    <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>Option Card</p>
+                  )}
+                </div>
               </div>
-            ) : (
-              <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                <AttackText text={card.effect || card.support} />
-              </p>
-            )}
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.78rem', color: 'var(--text-muted)', paddingTop: '0.35rem', borderTop: '1px solid var(--border-subtle)' }}>
-              <span>
-                Mat: <strong style={{ color: 'var(--gold)' }}>{String(card.materialValue)}</strong> · Res:{' '}
-                <strong style={{ color: 'var(--crystal)' }}>{String(card.resultValue)}</strong>
-              </span>
-              <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
-                <Link href={`/digimon/fusion?card=${encodeURIComponent(card.name)}`} className="btn-ghost" style={{ padding: '0.28rem 0.6rem', fontSize: '0.76rem' }}>
-                  Fuse →
-                </Link>
-                <BookmarkButton entityId={`digimon:card:${card.slug}`} />
+              {card.specialty !== 'Option' ? (
+                <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.2rem' }}>
+                  <div><strong style={{ color: 'var(--text-muted)' }}>◯ </strong><AttackText text={card.circle} /></div>
+                  <div><strong style={{ color: 'var(--text-muted)' }}>△ </strong><AttackText text={card.triangle} /></div>
+                  <div><strong style={{ color: 'var(--text-muted)' }}>✕ </strong><AttackText text={card.x} /></div>
+                  {card.support && (
+                    <div style={{ marginTop: '0.2rem', color: 'var(--crystal)' }}>
+                      <strong>Support: </strong><AttackText text={card.support} />
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                  <AttackText text={card.effect || card.support} />
+                </p>
+              )}
+
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.78rem', color: 'var(--text-muted)', paddingTop: '0.35rem', borderTop: '1px solid var(--border-subtle)', marginTop: 'auto' }}>
+                <span>
+                  Mat: <strong style={{ color: 'var(--gold)' }}>{String(card.materialValue)}</strong> · Res:{' '}
+                  <strong style={{ color: 'var(--crystal)' }}>{String(card.resultValue)}</strong>
+                </span>
+                <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
+                  <Link href={`/digimon/fusion?card=${encodeURIComponent(card.name)}`} className="btn-ghost" style={{ padding: '0.28rem 0.6rem', fontSize: '0.76rem' }}>
+                    Fuse →
+                  </Link>
+                  <BookmarkButton entityId={`digimon:card:${card.slug}`} />
+                </div>
               </div>
-            </div>
-          </article>
-        ))}
-      </section>
+            </article>
+          ))}
+        </section>
+      )}
     </>
   );
 }

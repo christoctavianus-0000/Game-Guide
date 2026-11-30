@@ -3,11 +3,16 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { BookmarkButton } from '@/components/BookmarkButton';
+import { useBookmarks } from '@/components/BookmarksProvider';
+import { DetailModal } from '@/components/DetailModal';
 import { SearchInput } from '@/components/SearchInput';
+import { useViewMode, ViewModeToggle } from '@/components/ViewModeToggle';
 import type { OctopathCrossLinks, OctopathNpcRecord } from '@/lib/octopath-data';
 
 const TYPES = ['all', 'Fame', 'Power', 'Wealth'] as const;
 const PAGE_SIZE = 60;
+
+type SortField = 'name' | 'type' | 'level' | 'area';
 
 export function OctopathNpcsExplorer({
   npcs,
@@ -18,10 +23,19 @@ export function OctopathNpcsExplorer({
   crossLinks: OctopathCrossLinks;
   initialQuery?: string;
 }) {
+  const [viewMode, setViewMode] = useViewMode('octopath_view_npcs', 'table');
+  const { isBookmarked, countByPrefix } = useBookmarks();
+
   const [search, setSearch] = useState(initialQuery);
   const [typeFilter, setTypeFilter] = useState<(typeof TYPES)[number]>('all');
   const [area, setArea] = useState('all');
+  const [favOnly, setFavOnly] = useState(false);
+  const [sortField, setSortField] = useState<SortField>('name');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [selectedNpc, setSelectedNpc] = useState<OctopathNpcRecord | null>(null);
+
+  const favCount = countByPrefix('octopath:npc:');
 
   const areas = useMemo(() => {
     return Array.from(new Set(npcs.map((n) => n.area).filter((v): v is string => Boolean(v)))).sort();
@@ -29,7 +43,8 @@ export function OctopathNpcsExplorer({
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return npcs.filter((n) => {
+    const list = npcs.filter((n) => {
+      if (favOnly && !isBookmarked(`octopath:npc:${n.id}`)) return false;
       if (typeFilter !== 'all' && n.type !== typeFilter) return false;
       if (area !== 'all' && n.area !== area) return false;
       if (!q) return true;
@@ -48,16 +63,70 @@ export function OctopathNpcsExplorer({
         .toLowerCase()
         .includes(q);
     });
-  }, [npcs, search, typeFilter, area]);
+
+    const dir = sortDir === 'asc' ? 1 : -1;
+    return [...list].sort((a, b) => {
+      if (sortField === 'level') {
+        const cmp = (Number(a.level) || 0) - (Number(b.level) || 0);
+        return cmp !== 0 ? cmp * dir : a.name.localeCompare(b.name);
+      }
+      const cmp = String(a[sortField] ?? '').localeCompare(String(b[sortField] ?? ''));
+      return cmp !== 0 ? cmp * dir : a.name.localeCompare(b.name);
+    });
+  }, [npcs, search, typeFilter, area, favOnly, sortField, sortDir, isBookmarked]);
 
   const visible = filtered.slice(0, visibleCount);
+
+  function toggleSort(field: SortField) {
+    if (sortField === field) {
+      setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
+    } else {
+      setSortField(field);
+      setSortDir('asc');
+    }
+  }
+
+  function renderCrossLinkedItem(rawName: string, keyPrefix: string) {
+    const clean = rawName
+      .replace(/\s*\(\d+%?\).*$/, '')
+      .replace(/\s*x\d+$/i, '')
+      .trim();
+    const key = clean.toLowerCase();
+    const inEquip = Boolean(crossLinks.equipByName[key]);
+    const inShops = (crossLinks.shopsByItem[key]?.length ?? 0) > 0;
+    const href = inEquip
+      ? `/octopath/equipment?q=${encodeURIComponent(clean)}`
+      : inShops
+        ? `/octopath/shops?q=${encodeURIComponent(clean)}`
+        : null;
+
+    return href ? (
+      <Link
+        key={keyPrefix}
+        href={href}
+        className="filter-pill"
+        style={{ fontSize: '0.72rem', padding: '0.16rem 0.48rem' }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {rawName} →
+      </Link>
+    ) : (
+      <span
+        key={keyPrefix}
+        className="stat-chip"
+        style={{ fontSize: '0.72rem', padding: '0.16rem 0.48rem' }}
+      >
+        {rawName}
+      </span>
+    );
+  }
 
   return (
     <>
       <section className="filter-card" aria-label="Filter Octopath townspeople">
         <div
           className="filter-grid"
-          style={{ gridTemplateColumns: 'minmax(200px, 1fr) minmax(150px, 210px)' }}
+          style={{ gridTemplateColumns: 'minmax(200px, 1fr) minmax(150px, 210px) auto' }}
         >
           <SearchInput
             value={search}
@@ -86,6 +155,18 @@ export function OctopathNpcsExplorer({
               </option>
             ))}
           </select>
+
+          <button
+            type="button"
+            className={`filter-pill ${favOnly ? 'active' : ''}`}
+            aria-pressed={favOnly}
+            onClick={() => {
+              setFavOnly((v) => !v);
+              setVisibleCount(PAGE_SIZE);
+            }}
+          >
+            ★ Bookmarks ({favCount})
+          </button>
         </div>
 
         <div className="filter-pills" style={{ marginTop: '0.85rem' }} role="group" aria-label="Filter NPC by Path Influence">
@@ -104,112 +185,175 @@ export function OctopathNpcsExplorer({
           ))}
         </div>
 
-        <div style={{ marginTop: '0.85rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.86rem', color: 'var(--text-muted)' }}>
+        <div style={{ marginTop: '0.85rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.65rem', fontSize: '0.86rem', color: 'var(--text-muted)' }}>
           <span>
             Showing <strong style={{ color: 'var(--text-primary)' }}>{visible.length}</strong> of {filtered.length} matching NPCs ({npcs.length} total)
           </span>
-          {(search || typeFilter !== 'all' || area !== 'all') && (
-            <button
-              type="button"
-              className="btn-ghost"
-              onClick={() => {
-                setSearch('');
-                setTypeFilter('all');
-                setArea('all');
-                setVisibleCount(PAGE_SIZE);
-              }}
-            >
-              Reset
-            </button>
-          )}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+            {(search || typeFilter !== 'all' || area !== 'all' || favOnly) && (
+              <button
+                type="button"
+                className="btn-ghost"
+                onClick={() => {
+                  setSearch('');
+                  setTypeFilter('all');
+                  setArea('all');
+                  setFavOnly(false);
+                  setVisibleCount(PAGE_SIZE);
+                }}
+              >
+                Reset
+              </button>
+            )}
+            <ViewModeToggle mode={viewMode} onChange={setViewMode} />
+          </div>
         </div>
       </section>
 
-      <section className="card-grid" aria-label="Octopath NPCs list">
-        {visible.map((npc) => {
-          const itemList = (npc.items ?? []).filter(Boolean);
-          return (
-            <article key={npc.id} className="codex-card">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem' }}>
-                <div>
-                  <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.12rem' }}>{npc.name}</h2>
-                  <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                    {npc.area}{npc.subArea ? ` · ${npc.subArea}` : ''} · Lv. {npc.levelText || npc.level || '—'}
-                  </p>
+      {filtered.length === 0 ? (
+        <div className="codex-card" style={{ textAlign: 'center', padding: '2.5rem' }}>
+          <p style={{ color: 'var(--text-secondary)', marginBottom: '0.75rem' }}>No NPCs match your active filters.</p>
+          <button
+            type="button"
+            className="btn-primary"
+            style={{ alignSelf: 'center' }}
+            onClick={() => {
+              setSearch('');
+              setTypeFilter('all');
+              setArea('all');
+              setFavOnly(false);
+            }}
+          >
+            Clear Filters
+          </button>
+        </div>
+      ) : viewMode === 'table' ? (
+        <div className="table-wrap">
+          <table className="codex-table" aria-label="Octopath townspeople table">
+            <thead>
+              <tr>
+                {([
+                  ['name', 'NPC'],
+                  ['type', 'Path'],
+                  ['level', 'Lv'],
+                  ['area', 'Region'],
+                ] as [SortField, string][]).map(([field, label]) => (
+                  <th key={field}>
+                    <button
+                      type="button"
+                      className={`th-sort-btn ${sortField === field ? 'active' : ''}`}
+                      onClick={() => toggleSort(field)}
+                    >
+                      {label} {sortField === field ? (sortDir === 'asc' ? '▲' : '▼') : '↕'}
+                    </button>
+                  </th>
+                ))}
+                <th>Path Actions &amp; Helper Skill</th>
+                <th>Items</th>
+                <th>★</th>
+              </tr>
+            </thead>
+            <tbody>
+              {visible.map((npc) => {
+                const itemList = (npc.items ?? []).filter(Boolean);
+                return (
+                  <tr
+                    key={npc.id}
+                    className="table-row-clickable"
+                    onClick={() => setSelectedNpc(npc)}
+                  >
+                    <td style={{ fontWeight: 600, whiteSpace: 'nowrap', color: 'var(--crystal)' }}>{npc.name}</td>
+                    <td><span className="role-badge">{npc.type}</span></td>
+                    <td style={{ fontFamily: 'var(--font-tech)', fontWeight: 700, whiteSpace: 'nowrap' }}>
+                      {npc.levelText || npc.level || '—'}
+                    </td>
+                    <td style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      {npc.area}{npc.subArea ? ` · ${npc.subArea}` : ''}
+                    </td>
+                    <td style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      {npc.inquire && <div><strong style={{ color: 'var(--crystal)' }}>Inquire:</strong> {npc.inquire}</div>}
+                      {npc.invite && <div><strong style={{ color: 'var(--gold)' }}>Invite:</strong> {npc.invite}{npc.inviteFacility ? ` (${npc.inviteFacility})` : ''}</div>}
+                      {npc.helperSkill && <div><strong>Helper:</strong> {npc.helperSkill}</div>}
+                    </td>
+                    <td>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.25rem' }}>
+                        {itemList.map((rawName, idx) =>
+                          renderCrossLinkedItem(rawName, `t-${npc.id}-${idx}`)
+                        )}
+                      </div>
+                    </td>
+                    <td>
+                      <BookmarkButton entityId={`octopath:npc:${npc.id}`} compact />
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <section className="card-grid" aria-label="Octopath NPCs grid">
+          {visible.map((npc) => {
+            const itemList = (npc.items ?? []).filter(Boolean);
+            return (
+              <article
+                key={npc.id}
+                className="codex-card codex-card-interactive"
+                style={{ cursor: 'pointer' }}
+                onClick={() => setSelectedNpc(npc)}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem' }}>
+                  <div>
+                    <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.12rem' }}>{npc.name}</h2>
+                    <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                      {npc.area}{npc.subArea ? ` · ${npc.subArea}` : ''} · Lv. {npc.levelText || npc.level || '—'}
+                    </p>
+                  </div>
+                  <span className="role-badge">{npc.type}</span>
                 </div>
-                <span className="role-badge">{npc.type}</span>
-              </div>
 
-              {(npc.inquire || npc.invite || npc.helperSkill) && (
-                <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.2rem' }}>
-                  {npc.inquire && <div><strong style={{ color: 'var(--crystal)' }}>Inquire:</strong> {npc.inquire}</div>}
-                  {npc.invite && (
-                    <div>
-                      <strong style={{ color: 'var(--gold)' }}>Invite:</strong> {npc.invite}
-                      {npc.inviteFacility ? ` (${npc.inviteFacility})` : ''}
-                    </div>
-                  )}
-                  {npc.helperSkill && (
-                    <div>
-                      <strong>Helper:</strong> {npc.helperSkill}
-                      {npc.helperDesc ? ` — ${npc.helperDesc}` : ''}
-                    </div>
-                  )}
+                {(npc.inquire || npc.invite || npc.helperSkill) && (
+                  <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.2rem' }}>
+                    {npc.inquire && <div><strong style={{ color: 'var(--crystal)' }}>Inquire:</strong> {npc.inquire}</div>}
+                    {npc.invite && (
+                      <div>
+                        <strong style={{ color: 'var(--gold)' }}>Invite:</strong> {npc.invite}
+                        {npc.inviteFacility ? ` (${npc.inviteFacility})` : ''}
+                      </div>
+                    )}
+                    {npc.helperSkill && (
+                      <div>
+                        <strong>Helper:</strong> {npc.helperSkill}
+                        {npc.helperDesc ? ` — ${npc.helperDesc}` : ''}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {npc.weaknesses && npc.weaknesses.length > 0 && (
+                  <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                    Shields: <strong style={{ color: 'var(--gold)' }}>{npc.shields ?? '—'}</strong> · Weak:{' '}
+                    <strong style={{ color: 'var(--text-primary)' }}>{npc.weaknesses.join(', ')}</strong>
+                  </div>
+                )}
+
+                {itemList.length > 0 && (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.32rem' }}>
+                    {itemList.map((rawName, idx) =>
+                      renderCrossLinkedItem(rawName, `g-${npc.id}-${idx}`)
+                    )}
+                  </div>
+                )}
+
+                <div style={{ marginTop: 'auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontSize: '0.78rem', color: 'var(--crystal)' }}>Inspect NPC →</span>
+                  <BookmarkButton entityId={`octopath:npc:${npc.id}`} />
                 </div>
-              )}
-
-              {npc.weaknesses && npc.weaknesses.length > 0 && (
-                <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                  Shields: <strong style={{ color: 'var(--gold)' }}>{npc.shields ?? '—'}</strong> · Weak:{' '}
-                  <strong style={{ color: 'var(--text-primary)' }}>{npc.weaknesses.join(', ')}</strong>
-                </div>
-              )}
-
-              {itemList.length > 0 && (
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.32rem' }}>
-                  {itemList.map((rawName, idx) => {
-                    const clean = rawName
-                      .replace(/\s*\(\d+%?\).*$/, '')
-                      .replace(/\s*x\d+$/i, '')
-                      .trim();
-                    const key = clean.toLowerCase();
-                    const inEquip = Boolean(crossLinks.equipByName[key]);
-                    const inShops = (crossLinks.shopsByItem[key]?.length ?? 0) > 0;
-                    const href = inEquip
-                      ? `/octopath/equipment?q=${encodeURIComponent(clean)}`
-                      : inShops
-                        ? `/octopath/shops?q=${encodeURIComponent(clean)}`
-                        : null;
-
-                    return href ? (
-                      <Link
-                        key={`${npc.id}-item-${idx}`}
-                        href={href}
-                        className="filter-pill"
-                        style={{ fontSize: '0.74rem', padding: '0.18rem 0.5rem' }}
-                      >
-                        {rawName} →
-                      </Link>
-                    ) : (
-                      <span
-                        key={`${npc.id}-item-${idx}`}
-                        className="stat-chip"
-                        style={{ fontSize: '0.74rem', padding: '0.18rem 0.5rem' }}
-                      >
-                        {rawName}
-                      </span>
-                    );
-                  })}
-                </div>
-              )}
-
-              <div style={{ marginTop: 'auto' }}>
-                <BookmarkButton entityId={`octopath:npc:${npc.id}`} />
-              </div>
-            </article>
-          );
-        })}
-      </section>
+              </article>
+            );
+          })}
+        </section>
+      )}
 
       {visible.length < filtered.length && (
         <div style={{ marginTop: '1.5rem', textAlign: 'center' }}>
@@ -222,6 +366,87 @@ export function OctopathNpcsExplorer({
           </button>
         </div>
       )}
+
+      <DetailModal
+        isOpen={Boolean(selectedNpc)}
+        onClose={() => setSelectedNpc(null)}
+        title={selectedNpc?.name ?? ''}
+        subtitle={
+          selectedNpc
+            ? `${selectedNpc.area ?? 'Orsterra'}${selectedNpc.subArea ? ` · ${selectedNpc.subArea}` : ''} · Lv. ${selectedNpc.levelText || selectedNpc.level || '—'}`
+            : undefined
+        }
+        badges={
+          selectedNpc && (
+            <>
+              <span className="role-badge">{selectedNpc.type}</span>
+              {selectedNpc.shields !== null && selectedNpc.shields !== undefined && (
+                <span className="stat-chip" style={{ padding: '0.18rem 0.6rem' }}>
+                  Shields: <strong style={{ color: 'var(--gold)' }}>{selectedNpc.shields}</strong>
+                </span>
+              )}
+              {selectedNpc.hp && (
+                <span className="stat-chip" style={{ padding: '0.18rem 0.6rem' }}>
+                  HP: <strong>{selectedNpc.hp.toLocaleString()}</strong>
+                </span>
+              )}
+            </>
+          )
+        }
+        headerAction={
+          selectedNpc && <BookmarkButton entityId={`octopath:npc:${selectedNpc.id}`} />
+        }
+      >
+        {selectedNpc && (
+          <>
+            <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+              {selectedNpc.inquire && <div><strong style={{ color: 'var(--crystal)' }}>Inquire:</strong> {selectedNpc.inquire}</div>}
+              {selectedNpc.invite && (
+                <div>
+                  <strong style={{ color: 'var(--gold)' }}>Invite:</strong> {selectedNpc.invite}
+                  {selectedNpc.inviteDesc ? ` — ${selectedNpc.inviteDesc}` : ''}
+                </div>
+              )}
+              {selectedNpc.helperSkill && (
+                <div>
+                  <strong>Helper Skill ({selectedNpc.helperType || 'Support'}):</strong> {selectedNpc.helperSkill}
+                  {selectedNpc.helperDesc ? ` — ${selectedNpc.helperDesc}` : ''}
+                  {selectedNpc.uses ? ` (${selectedNpc.uses} uses)` : ''}
+                </div>
+              )}
+              {selectedNpc.obtain && <div><strong>Battle Obtain:</strong> {selectedNpc.obtain}</div>}
+              {selectedNpc.drop && <div><strong>Drop:</strong> {selectedNpc.drop}</div>}
+              {selectedNpc.note && <div><strong>Note:</strong> {selectedNpc.note}</div>}
+            </div>
+
+            {selectedNpc.weaknesses && selectedNpc.weaknesses.length > 0 && (
+              <div>
+                <h3 style={{ fontFamily: 'var(--font-tech)', fontSize: '0.84rem', textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--text-muted)', marginBottom: '0.4rem' }}>
+                  Contend Weaknesses
+                </h3>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
+                  {selectedNpc.weaknesses.map((w) => (
+                    <span key={w} className="role-badge">{w}</span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {selectedNpc.items && selectedNpc.items.some(Boolean) && (
+              <div>
+                <h3 style={{ fontFamily: 'var(--font-tech)', fontSize: '0.84rem', textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--text-muted)', marginBottom: '0.4rem' }}>
+                  Items (Click to Cross-Link)
+                </h3>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
+                  {selectedNpc.items
+                    .filter(Boolean)
+                    .map((rawName, idx) => renderCrossLinkedItem(rawName, `m-${selectedNpc.id}-${idx}`))}
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </DetailModal>
     </>
   );
 }
