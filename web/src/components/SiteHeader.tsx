@@ -17,7 +17,14 @@ export type NavSectionKey =
   | 'digimon-cards'
   | 'digimon-fusion'
   | 'digimon-decks'
-  | 'octopath';
+  | 'octopath'
+  | 'octopath-characters'
+  | 'octopath-skills'
+  | 'octopath-equipment'
+  | 'octopath-enemies'
+  | 'octopath-shops'
+  | 'octopath-npcs'
+  | 'octopath-builds';
 
 const BD2_NAV_ITEMS: { key: NavSectionKey; href: string; label: string }[] = [
   { key: 'bd2', href: '/bd2', label: 'BD2 Hub' },
@@ -38,22 +45,50 @@ const DIGIMON_NAV_ITEMS: { key: NavSectionKey; href: string; label: string }[] =
   { key: 'digimon-decks', href: '/digimon/decks', label: 'Decks' },
 ];
 
+const OCTOPATH_NAV_ITEMS: { key: NavSectionKey; href: string; label: string }[] = [
+  { key: 'octopath', href: '/octopath', label: 'Octopath Hub' },
+  { key: 'octopath-characters', href: '/octopath/characters', label: 'Travelers' },
+  { key: 'octopath-skills', href: '/octopath/skills', label: 'Skills' },
+  { key: 'octopath-equipment', href: '/octopath/equipment', label: 'Gear' },
+  { key: 'octopath-enemies', href: '/octopath/enemies', label: 'Bestiary' },
+  { key: 'octopath-shops', href: '/octopath/shops', label: 'Shops' },
+  { key: 'octopath-npcs', href: '/octopath/npcs', label: 'NPCs' },
+  { key: 'octopath-builds', href: '/octopath/builds', label: 'Builds' },
+];
+
 function resolveGameContext(active: NavSectionKey): 'bd2' | 'digimon' | 'octopath' | 'home' {
   if (active.startsWith('digimon')) return 'digimon';
-  if (active.startsWith('bd2')) return 'bd2';
   if (active.startsWith('octopath')) return 'octopath';
+  if (active.startsWith('bd2')) return 'bd2';
   return 'home';
 }
 
 export function SiteHeader({ active = 'home' }: { active?: NavSectionKey }) {
   const game = resolveGameContext(active);
   const subItems =
-    game === 'digimon' ? DIGIMON_NAV_ITEMS : game === 'bd2' ? BD2_NAV_ITEMS : [];
+    game === 'digimon'
+      ? DIGIMON_NAV_ITEMS
+      : game === 'octopath'
+        ? OCTOPATH_NAV_ITEMS
+        : game === 'bd2'
+          ? BD2_NAV_ITEMS
+          : [];
 
   const brandCrest =
-    game === 'digimon' ? '/assets/digimon/ui/digivice.svg' : '/assets/bd2/ui/bd2-crest.svg';
+    game === 'digimon'
+      ? '/assets/digimon/ui/digivice.svg'
+      : game === 'octopath'
+        ? '/assets/octopath/ui/octopath-crest.svg'
+        : '/assets/bd2/ui/bd2-crest.svg';
+
   const brandPill =
-    game === 'digimon' ? 'Digimon Codex' : game === 'bd2' ? 'BD2 Codex' : 'Multi-World';
+    game === 'digimon'
+      ? 'Digimon Codex'
+      : game === 'octopath'
+        ? 'Octopath Codex'
+        : game === 'bd2'
+          ? 'BD2 Codex'
+          : 'Multi-World';
 
   return (
     <header className="site-nav">
@@ -79,11 +114,10 @@ export function SiteHeader({ active = 'home' }: { active?: NavSectionKey }) {
               Digimon
             </Link>
             <Link
-              href="/#octopath"
+              href="/octopath"
               className={`game-switch-pill ${game === 'octopath' ? 'active' : ''}`}
-              title="Octopath Traveler 0 — Coming in Milestone 2"
             >
-              Octopath · Soon
+              Octopath
             </Link>
           </nav>
         </div>

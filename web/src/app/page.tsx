@@ -2,11 +2,17 @@ import Link from 'next/link';
 import { SiteHeader } from '@/components/SiteHeader';
 import { getBd2Stats } from '@/lib/codex-data';
 import { getDigimonStats } from '@/lib/digimon-data';
+import { getOctopathStats } from '@/lib/octopath-data';
 
 export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
-  const [bd2Stats, digiStats] = await Promise.all([getBd2Stats(), getDigimonStats()]);
+  const [bd2Stats, digiStats, octoStats] = await Promise.all([
+    getBd2Stats(),
+    getDigimonStats(),
+    getOctopathStats(),
+  ]);
+
   const bd2Total =
     bd2Stats.jobs +
     bd2Stats.abilities +
@@ -15,6 +21,15 @@ export default async function HomePage() {
     bd2Stats.quests +
     bd2Stats.shops +
     bd2Stats.bndCards;
+
+  const octoTotal =
+    octoStats.characters +
+    octoStats.jobs +
+    octoStats.skills +
+    octoStats.equipment +
+    octoStats.enemies +
+    octoStats.shops +
+    octoStats.npcs;
 
   return (
     <>
@@ -36,6 +51,9 @@ export default async function HomePage() {
             </span>
             <span className="stat-chip">
               Digimon Cards: <strong>{digiStats.totalCards.toLocaleString()}</strong>
+            </span>
+            <span className="stat-chip">
+              Octopath Entities: <strong>{octoTotal.toLocaleString()}</strong>
             </span>
           </div>
         </section>
@@ -80,24 +98,25 @@ export default async function HomePage() {
             </span>
           </Link>
 
-          <article id="octopath" className="codex-card" aria-label="Octopath Traveler 0 migration status">
+          <Link id="octopath" href="/octopath" className="codex-card codex-card-interactive">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span
-                className="role-badge"
-                style={{ borderColor: 'var(--border-gold)', color: 'var(--gold)', background: 'var(--gold-soft)' }}
-              >
-                Phase 2 · Milestone 2
-              </span>
+              <img src="/assets/octopath/ui/octopath-crest.svg" alt="" width={36} height={36} aria-hidden="true" />
+              <span className="role-badge">Phase 2 · Live</span>
             </div>
             <div>
               <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.3rem', marginBottom: '0.35rem' }}>
                 Octopath Traveler 0
               </h2>
               <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem' }}>
-                Skills, equipment armory, 35 travelers &amp; jobs, bestiary, town shops, and NPCs — coming next in Milestone 2.
+                {octoStats.characters} travelers &amp; {octoStats.jobs} jobs, {octoStats.skills} skills,{' '}
+                {octoStats.equipment} gear items, {octoStats.enemies} enemies, {octoStats.shops} shops,{' '}
+                {octoStats.npcs} NPCs, item cross-links &amp; party builds.
               </p>
             </div>
-          </article>
+            <span className="btn-primary" style={{ alignSelf: 'flex-start', marginTop: 'auto' }}>
+              Open Octopath Codex →
+            </span>
+          </Link>
         </section>
       </main>
     </>

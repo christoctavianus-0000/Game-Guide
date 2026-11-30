@@ -8,8 +8,10 @@ const WEB_ROOT = path.resolve(__dirname, '..');
 const REPO_ROOT = path.resolve(WEB_ROOT, '..');
 const BD2_ROOT = path.join(REPO_ROOT, 'Bravely Default 2');
 const DIGIMON_ROOT = path.join(REPO_ROOT, 'Digimon Card Battle');
+const OCTOPATH_ROOT = path.join(REPO_ROOT, 'Octopath Traveler 0');
 const PUBLIC_BD2 = path.join(WEB_ROOT, 'public', 'assets', 'bd2');
 const PUBLIC_DIGIMON = path.join(WEB_ROOT, 'public', 'assets', 'digimon');
+const PUBLIC_OCTOPATH = path.join(WEB_ROOT, 'public', 'assets', 'octopath');
 
 function copyDirFiltered(srcDir, destDir, extFilter) {
   if (!fs.existsSync(srcDir)) return 0;
@@ -58,9 +60,33 @@ const digiCardCount = copyDirFiltered(
   ['.jpg', '.jpeg', '.png']
 );
 
+const octoCharCount = copyDirFiltered(
+  path.join(OCTOPATH_ROOT, 'assets', 'characters'),
+  path.join(PUBLIC_OCTOPATH, 'characters'),
+  ['.png', '.webp', '.jpg']
+);
+const octoUiCount = copyDirFiltered(
+  path.join(OCTOPATH_ROOT, 'assets', 'icons', 'ui'),
+  path.join(PUBLIC_OCTOPATH, 'ui'),
+  '.svg'
+);
+const octoJobCount = copyDirFiltered(
+  path.join(OCTOPATH_ROOT, 'assets', 'icons', 'jobs'),
+  path.join(PUBLIC_OCTOPATH, 'jobs'),
+  '.png'
+);
+const octoIconCount = copyDirFiltered(
+  path.join(OCTOPATH_ROOT, 'assets', 'icons'),
+  path.join(PUBLIC_OCTOPATH, 'icons'),
+  '.png'
+);
+
 console.log(
   `Synced BD2 assets -> public/assets/bd2/ (${uiCount} UI SVGs, ${jobCount} job PNGs, ${cardCount} card PNGs)`
 );
 console.log(
   `Synced Digimon assets -> public/assets/digimon/ (${digiUiCount} UI SVGs, ${digiCardCount} card images)`
+);
+console.log(
+  `Synced Octopath assets -> public/assets/octopath/ (${octoCharCount} character PNGs, ${octoUiCount} UI SVGs, ${octoJobCount} job PNGs, ${octoIconCount} item/skill PNGs)`
 );

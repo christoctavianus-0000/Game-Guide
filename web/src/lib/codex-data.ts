@@ -1,6 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { and, asc, desc, eq, ilike, inArray, ne, or } from 'drizzle-orm';
+import {
+  readFallbackOctopathCharacters,
+  readFallbackOctopathJobs,
+  readFallbackOctopathShops,
+  readOctopathJsonArray,
+} from '@/lib/octopath-data';
 import { getDb } from '@/db';
 import { buildVotes, builds, entities, user } from '@/db/schema';
 
@@ -252,8 +258,28 @@ export function buildEntityHref(
     if (kind === 'fusion_config') return '/digimon/fusion';
     return null;
   }
-  if (gameSlug !== 'bd2') return null;
   const name = typeof data?.name === 'string' ? data.name : '';
+  if (gameSlug === 'octopath') {
+    switch (kind) {
+      case 'character':
+        return `/octopath/characters/${encodeURIComponent(slug)}`;
+      case 'job':
+        return `/octopath/characters#job-${encodeURIComponent(slug)}`;
+      case 'skill':
+        return `/octopath/skills?q=${encodeURIComponent(name || slug)}`;
+      case 'equipment':
+        return `/octopath/equipment?q=${encodeURIComponent(name || slug)}`;
+      case 'enemy':
+        return `/octopath/enemies?q=${encodeURIComponent(name || slug)}`;
+      case 'shop':
+        return `/octopath/shops?town=${encodeURIComponent(slug)}`;
+      case 'npc':
+        return `/octopath/npcs?q=${encodeURIComponent(name || slug)}`;
+      default:
+        return null;
+    }
+  }
+  if (gameSlug !== 'bd2') return null;
   switch (kind) {
     case 'job':
       return `/bd2/jobs/${encodeURIComponent(slug)}`;
@@ -472,6 +498,86 @@ export async function searchEntities(options: {
         }
       }
     }
+    return { items: results, source: 'json-fallback' };
+  }
+
+  if (game === 'octopath') {
+    const pushOctopath = (
+      kind: string,
+      rows: Record<string, unknown>[],
+      getName: (r: Record<string, unknown>) => string,
+      getCategory: (r: Record<string, unknown>) => string,
+      getSummary: (r: Record<string, unknown>) => string
+    ) => {
+      if (options.kind && options.kind !== 'all' && options.kind !== kind) return;
+      for (const r of rows) {
+        if (results.length >= limit) break;
+        if (JSON.stringify(r).toLowerCase().includes(lower)) {
+          const slug = String(r.id ?? '');
+          const name = getName(r);
+          results.push({
+            id: `octopath:${kind}:${slug}`,
+            gameSlug: 'octopath',
+            kind,
+            slug,
+            name,
+            category: getCategory(r),
+            summary: getSummary(r),
+            href: buildEntityHref('octopath', kind, slug, r),
+          });
+        }
+      }
+    };
+
+    pushOctopath(
+      'character',
+      readFallbackOctopathCharacters() as unknown as Record<string, unknown>[],
+      (r) => String(r.name ?? ''),
+      (r) => String(r.job ?? 'Traveler'),
+      (r) => `${String(r.job ?? '')} · ${String(r.weapons ?? '')}`
+    );
+    pushOctopath(
+      'job',
+      readFallbackOctopathJobs() as unknown as Record<string, unknown>[],
+      (r) => String(r.name ?? ''),
+      () => 'Protagonist Job',
+      (r) => String(r.weapons ?? '')
+    );
+    pushOctopath(
+      'skill',
+      readOctopathJsonArray('skillData.json'),
+      (r) => String(r.name ?? ''),
+      (r) => String(r.category ?? 'Skill'),
+      (r) => String(r.detail ?? '')
+    );
+    pushOctopath(
+      'equipment',
+      readOctopathJsonArray('equipmentData.json'),
+      (r) => String(r.name ?? ''),
+      (r) => String(r.type ?? 'Gear'),
+      (r) => String(r.effect ?? r.source ?? '')
+    );
+    pushOctopath(
+      'enemy',
+      readOctopathJsonArray('enemyData.json'),
+      (r) => String(r.name ?? ''),
+      (r) => String(r.type ?? 'Regular'),
+      (r) => `${String(r.area ?? '')} · Lv.${String(r.level ?? '—')} · Shields ${String(r.shields ?? '—')}`
+    );
+    pushOctopath(
+      'shop',
+      readFallbackOctopathShops() as unknown as Record<string, unknown>[],
+      (r) => String(r.location ?? ''),
+      () => 'Town Shop',
+      (r) => `${String(r.location ?? '')}`
+    );
+    pushOctopath(
+      'npc',
+      readOctopathJsonArray('npcData.json'),
+      (r) => String(r.name ?? ''),
+      (r) => String(r.type ?? 'NPC'),
+      (r) => `${String(r.area ?? '')}${r.subArea ? ` · ${String(r.subArea)}` : ''}`
+    );
     return { items: results, source: 'json-fallback' };
   }
 

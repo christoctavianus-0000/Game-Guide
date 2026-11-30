@@ -12,6 +12,7 @@
     "db:generate": "drizzle-kit generate",
     "seed:bd2": "tsx scripts/seed-bd2.ts",
     "seed:digimon": "tsx scripts/seed-digimon.ts",
+    "seed:octopath": "tsx scripts/seed-octopath.ts",
     "test:digimon": "tsx --test src/lib/digimon-fusion.test.ts"
   },
   "dependencies": {
