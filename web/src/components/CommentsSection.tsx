@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { authClient } from '@/lib/auth-client';
 
@@ -21,6 +22,7 @@ export function CommentsSection({
   targetId: string;
   heading?: string;
 }) {
+  const pathname = usePathname();
   const { data: session } = authClient.useSession();
   const [comments, setComments] = useState<CommentRow[]>([]);
   const [body, setBody] = useState('');
@@ -123,7 +125,10 @@ export function CommentsSection({
           <span style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
             Sign in to post comments and share tips with the community.
           </span>
-          <Link href="/auth" className="btn-primary">
+          <Link
+            href={pathname && pathname !== '/auth' ? `/auth?next=${encodeURIComponent(pathname)}` : '/auth'}
+            className="btn-primary"
+          >
             Sign In to Comment
           </Link>
         </div>

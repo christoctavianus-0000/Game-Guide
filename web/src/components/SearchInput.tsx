@@ -1,36 +1,42 @@
 'use client';
 
+import type { KeyboardEvent } from 'react';
+import { ClearIcon, SearchIcon } from '@/components/Icons';
+
 export function SearchInput({
   value,
   onChange,
   placeholder,
   ariaLabel,
+  id,
+  list,
+  onKeyDown,
 }: {
   value: string;
   onChange: (next: string) => void;
   placeholder: string;
   ariaLabel: string;
+  id?: string;
+  list?: string;
+  onKeyDown?: (e: KeyboardEvent<HTMLInputElement>) => void;
 }) {
   return (
     <div className="search-box">
-      <svg
-        className="search-icon"
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <circle cx="11" cy="11" r="8" />
-        <line x1="21" y1="21" x2="16.65" y2="16.65" />
-      </svg>
+      <SearchIcon className="search-icon" size={16} />
       <input
+        id={id}
         type="search"
+        list={list}
         className="search-input"
         value={value}
         onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape' && value) {
+            e.preventDefault();
+            onChange('');
+          }
+          onKeyDown?.(e);
+        }}
         placeholder={placeholder}
         aria-label={ariaLabel}
       />
@@ -41,7 +47,7 @@ export function SearchInput({
           onClick={() => onChange('')}
           aria-label="Clear search"
         >
-          ✕
+          <ClearIcon size={14} />
         </button>
       )}
     </div>

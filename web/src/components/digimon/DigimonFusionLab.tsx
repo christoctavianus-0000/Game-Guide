@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
+import { SortIcon } from '@/components/Icons';
 import { SearchInput } from '@/components/SearchInput';
 import {
   COLOR_TO_SPEC,
@@ -218,28 +219,26 @@ export function DigimonFusionLab({
                 <label htmlFor="fusion-mat-1" style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '0.3rem' }}>
                   Material Card 1
                 </label>
-                <input
+                <SearchInput
                   id="fusion-mat-1"
                   list="digimon-card-names"
-                  className="search-input"
-                  style={{ paddingLeft: '0.85rem' }}
                   value={mat1Query}
-                  onChange={(e) => setMat1Query(e.target.value)}
+                  onChange={setMat1Query}
                   placeholder="Type card name..."
+                  ariaLabel="Material Card 1"
                 />
               </div>
               <div>
                 <label htmlFor="fusion-mat-2" style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '0.3rem' }}>
                   Material Card 2
                 </label>
-                <input
+                <SearchInput
                   id="fusion-mat-2"
                   list="digimon-card-names"
-                  className="search-input"
-                  style={{ paddingLeft: '0.85rem' }}
                   value={mat2Query}
-                  onChange={(e) => setMat2Query(e.target.value)}
+                  onChange={setMat2Query}
                   placeholder="Type card name..."
+                  ariaLabel="Material Card 2"
                 />
               </div>
               <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
@@ -342,14 +341,13 @@ export function DigimonFusionLab({
                 <label htmlFor="reverse-target-input" style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '0.3rem' }}>
                   Target Result Card (supports aliases like &quot;Omnimon 1&quot;, &quot;Net Scape&quot;, &quot;H-Kabuterimon&quot;)
                 </label>
-                <input
+                <SearchInput
                   id="reverse-target-input"
                   list="digimon-card-names"
-                  className="search-input"
-                  style={{ paddingLeft: '0.85rem' }}
                   value={targetQuery}
-                  onChange={(e) => setTargetQuery(e.target.value)}
+                  onChange={setTargetQuery}
                   placeholder="Search target card (e.g. Phoenixmon, Imperialdramon, Togemon)..."
+                  ariaLabel="Target result card"
                 />
               </div>
 
@@ -359,6 +357,7 @@ export function DigimonFusionLab({
                     key={preset}
                     type="button"
                     className={`filter-pill ${targetCard?.name === preset ? 'active' : ''}`}
+                    aria-pressed={targetCard?.name === preset}
                     onClick={() => setTargetQuery(preset)}
                   >
                     {preset}
@@ -416,43 +415,43 @@ export function DigimonFusionLab({
                   <thead>
                     <tr>
                       <th>
-                        <button type="button" className="btn-ghost" onClick={() => toggleSort('name1')}>
-                          Card 1 {sortKey === 'name1' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
+                        <button type="button" className={`th-sort-btn ${sortKey === 'name1' ? 'active' : ''}`} onClick={() => toggleSort('name1')}>
+                          Card 1 <SortIcon dir={sortKey === 'name1' ? sortDir : null} />
                         </button>
                       </th>
                       <th>
-                        <button type="button" className="btn-ghost" onClick={() => toggleSort('spec1')}>
-                          Spec 1 {sortKey === 'spec1' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
+                        <button type="button" className={`th-sort-btn ${sortKey === 'spec1' ? 'active' : ''}`} onClick={() => toggleSort('spec1')}>
+                          Spec 1 <SortIcon dir={sortKey === 'spec1' ? sortDir : null} />
                         </button>
                       </th>
                       <th>
-                        <button type="button" className="btn-ghost" onClick={() => toggleSort('mat1')}>
-                          Mat 1 {sortKey === 'mat1' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
+                        <button type="button" className={`th-sort-btn ${sortKey === 'mat1' ? 'active' : ''}`} onClick={() => toggleSort('mat1')}>
+                          Mat 1 <SortIcon dir={sortKey === 'mat1' ? sortDir : null} />
                         </button>
                       </th>
                       <th>
-                        <button type="button" className="btn-ghost" onClick={() => toggleSort('name2')}>
-                          Card 2 {sortKey === 'name2' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
+                        <button type="button" className={`th-sort-btn ${sortKey === 'name2' ? 'active' : ''}`} onClick={() => toggleSort('name2')}>
+                          Card 2 <SortIcon dir={sortKey === 'name2' ? sortDir : null} />
                         </button>
                       </th>
                       <th>
-                        <button type="button" className="btn-ghost" onClick={() => toggleSort('spec2')}>
-                          Spec 2 {sortKey === 'spec2' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
+                        <button type="button" className={`th-sort-btn ${sortKey === 'spec2' ? 'active' : ''}`} onClick={() => toggleSort('spec2')}>
+                          Spec 2 <SortIcon dir={sortKey === 'spec2' ? sortDir : null} />
                         </button>
                       </th>
                       <th>
-                        <button type="button" className="btn-ghost" onClick={() => toggleSort('mat2')}>
-                          Mat 2 {sortKey === 'mat2' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
+                        <button type="button" className={`th-sort-btn ${sortKey === 'mat2' ? 'active' : ''}`} onClick={() => toggleSort('mat2')}>
+                          Mat 2 <SortIcon dir={sortKey === 'mat2' ? sortDir : null} />
                         </button>
                       </th>
                       <th>
-                        <button type="button" className="btn-ghost" onClick={() => toggleSort('sum')}>
-                          Sum {sortKey === 'sum' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
+                        <button type="button" className={`th-sort-btn ${sortKey === 'sum' ? 'active' : ''}`} onClick={() => toggleSort('sum')}>
+                          Sum <SortIcon dir={sortKey === 'sum' ? sortDir : null} />
                         </button>
                       </th>
                       <th>
-                        <button type="button" className="btn-ghost" onClick={() => toggleSort('type')}>
-                          Type {sortKey === 'type' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
+                        <button type="button" className={`th-sort-btn ${sortKey === 'type' ? 'active' : ''}`} onClick={() => toggleSort('type')}>
+                          Type <SortIcon dir={sortKey === 'type' ? sortDir : null} />
                         </button>
                       </th>
                     </tr>
@@ -541,33 +540,33 @@ export function DigimonFusionLab({
               <thead>
                 <tr>
                   <th>
-                    <button type="button" className="btn-ghost" onClick={() => toggleSpecialSort('card1')}>
-                      Material 1 {specialSortKey === 'card1' ? (specialSortDir === 'asc' ? '▲' : '▼') : ''}
+                    <button type="button" className={`th-sort-btn ${specialSortKey === 'card1' ? 'active' : ''}`} onClick={() => toggleSpecialSort('card1')}>
+                      Material 1 <SortIcon dir={specialSortKey === 'card1' ? specialSortDir : null} />
                     </button>
                   </th>
                   <th>
-                    <button type="button" className="btn-ghost" onClick={() => toggleSpecialSort('spec1')}>
-                      Spec 1 {specialSortKey === 'spec1' ? (specialSortDir === 'asc' ? '▲' : '▼') : ''}
+                    <button type="button" className={`th-sort-btn ${specialSortKey === 'spec1' ? 'active' : ''}`} onClick={() => toggleSpecialSort('spec1')}>
+                      Spec 1 <SortIcon dir={specialSortKey === 'spec1' ? specialSortDir : null} />
                     </button>
                   </th>
                   <th>
-                    <button type="button" className="btn-ghost" onClick={() => toggleSpecialSort('card2')}>
-                      Material 2 {specialSortKey === 'card2' ? (specialSortDir === 'asc' ? '▲' : '▼') : ''}
+                    <button type="button" className={`th-sort-btn ${specialSortKey === 'card2' ? 'active' : ''}`} onClick={() => toggleSpecialSort('card2')}>
+                      Material 2 <SortIcon dir={specialSortKey === 'card2' ? specialSortDir : null} />
                     </button>
                   </th>
                   <th>
-                    <button type="button" className="btn-ghost" onClick={() => toggleSpecialSort('spec2')}>
-                      Spec 2 {specialSortKey === 'spec2' ? (specialSortDir === 'asc' ? '▲' : '▼') : ''}
+                    <button type="button" className={`th-sort-btn ${specialSortKey === 'spec2' ? 'active' : ''}`} onClick={() => toggleSpecialSort('spec2')}>
+                      Spec 2 <SortIcon dir={specialSortKey === 'spec2' ? specialSortDir : null} />
                     </button>
                   </th>
                   <th>
-                    <button type="button" className="btn-ghost" onClick={() => toggleSpecialSort('result')}>
-                      Result Card {specialSortKey === 'result' ? (specialSortDir === 'asc' ? '▲' : '▼') : ''}
+                    <button type="button" className={`th-sort-btn ${specialSortKey === 'result' ? 'active' : ''}`} onClick={() => toggleSpecialSort('result')}>
+                      Result Card <SortIcon dir={specialSortKey === 'result' ? specialSortDir : null} />
                     </button>
                   </th>
                   <th>
-                    <button type="button" className="btn-ghost" onClick={() => toggleSpecialSort('resultSpec')}>
-                      Result Specialty {specialSortKey === 'resultSpec' ? (specialSortDir === 'asc' ? '▲' : '▼') : ''}
+                    <button type="button" className={`th-sort-btn ${specialSortKey === 'resultSpec' ? 'active' : ''}`} onClick={() => toggleSpecialSort('resultSpec')}>
+                      Result Specialty <SortIcon dir={specialSortKey === 'resultSpec' ? specialSortDir : null} />
                     </button>
                   </th>
                 </tr>

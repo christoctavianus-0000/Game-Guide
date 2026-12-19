@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { getDb } from '@/db';
 import { builds } from '@/db/schema';
-import { getPublicDigimonDecks, type DigimonDeckEntry } from '@/lib/digimon-data';
+import { getDigimonCards, getPublicDigimonDecks, type DigimonDeckEntry } from '@/lib/digimon-data';
 import { getServerSession } from '@/lib/session';
 
 export async function GET() {
@@ -45,32 +45,46 @@ export async function POST(request: Request) {
     );
   }
 
+  const catalogCards = await getDigimonCards();
+  const catalogBySlug = new Map(catalogCards.map((c) => [c.slug, c]));
+
   const entries: DigimonDeckEntry[] = [];
   const seenSlugs = new Set<string>();
   let totalCards = 0;
 
   for (const item of rawEntries) {
     const slug = typeof item?.slug === 'string' ? item.slug.trim() : '';
-    const name = typeof item?.name === 'string' ? item.name.trim() : '';
-    const no = typeof item?.no === 'string' ? item.no.trim() : '';
-    const specialty = typeof item?.specialty === 'string' ? item.specialty.trim() : 'Option';
-    const level = typeof item?.level === 'string' ? item.level.trim() : '';
-    const imagePath = typeof item?.imagePath === 'string' ? item.imagePath.trim() : '';
     const count = Number(item?.count);
 
-    if (!slug || !name || seenSlugs.has(slug)) {
+    if (!slug || seenSlugs.has(slug)) {
       return NextResponse.json({ error: 'Invalid or duplicate card entry in deck' }, { status: 400 });
+    }
+    const catalogCard = catalogBySlug.get(slug);
+    if (!catalogCard) {
+      return NextResponse.json({ error: `Unknown card "${slug}" in deck` }, { status: 400 });
     }
     if (!Number.isInteger(count) || count < 1 || count > 4) {
       return NextResponse.json(
-        { error: `Card "${name || slug}" count must be between 1 and 4 copies` },
+        { error: `Card "${catalogCard.name}" count must be between 1 and 4 copies` },
         { status: 400 }
       );
     }
 
+    const safeImagePath = catalogCard.imagePath.startsWith('/assets/digimon/cards/')
+      ? catalogCard.imagePath
+      : '';
+
     seenSlugs.add(slug);
     totalCards += count;
-    entries.push({ slug, no, name, specialty, level, imagePath, count });
+    entries.push({
+      slug: catalogCard.slug,
+      no: catalogCard.no,
+      name: catalogCard.name,
+      specialty: catalogCard.specialty,
+      level: catalogCard.level,
+      imagePath: safeImagePath,
+      count,
+    });
   }
 
   if (totalCards < 1 || totalCards > 30) {

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { BookmarkButton } from '@/components/BookmarkButton';
 import { useBookmarks } from '@/components/BookmarksProvider';
+import { SortIcon, StarIcon } from '@/components/Icons';
 import { SearchInput } from '@/components/SearchInput';
 import { useViewMode, ViewModeToggle } from '@/components/ViewModeToggle';
 import { AttackText } from '@/components/digimon/AttackText';
@@ -129,12 +130,9 @@ export function DigimonCardsExplorer({
             key={t.key}
             type="button"
             role="tab"
-            aria-selected={!favOnly && category === t.key}
-            className={`cat-tab ${!favOnly && category === t.key ? 'active' : ''}`}
-            onClick={() => {
-              setFavOnly(false);
-              setCategory(t.key);
-            }}
+            aria-selected={category === t.key}
+            className={`cat-tab ${category === t.key ? 'active' : ''}`}
+            onClick={() => setCategory(t.key)}
           >
             <img src={t.icon} alt="" width={16} height={16} aria-hidden="true" />
             <span>{t.label}</span>
@@ -153,17 +151,14 @@ export function DigimonCardsExplorer({
               : undefined
           }
         >
-          <span aria-hidden="true">★</span>
+          <StarIcon size={14} filled={favOnly} />
           <span>Bookmarks</span>
           <span className="cat-count">{favCount}</span>
         </button>
       </div>
 
       <section className="filter-card" aria-label="Filter Digimon cards">
-        <div
-          className="filter-grid"
-          style={{ gridTemplateColumns: 'minmax(210px, 1fr) minmax(135px, 175px) minmax(150px, 200px)' }}
-        >
+        <div className="filter-grid filter-grid-equal-3">
           <SearchInput
             value={search}
             onChange={setSearch}
@@ -221,7 +216,7 @@ export function DigimonCardsExplorer({
                   setFavOnly(false);
                 }}
               >
-                Reset
+                Reset filters
               </button>
             )}
             <ViewModeToggle mode={viewMode} onChange={setViewMode} />
@@ -243,7 +238,7 @@ export function DigimonCardsExplorer({
               setFavOnly(false);
             }}
           >
-            Reset Filters
+            Reset filters
           </button>
         </div>
       ) : viewMode === 'table' ? (
@@ -253,58 +248,58 @@ export function DigimonCardsExplorer({
               <tr>
                 <th>
                   <button type="button" className={`th-sort-btn ${sortBy === 'no' ? 'active' : ''}`} onClick={() => toggleSort('no')}>
-                    No. {sortBy === 'no' ? (sortDir === 'asc' ? '▲' : '▼') : '↕'}
+                    No. <SortIcon dir={sortBy === 'no' ? sortDir : null} />
                   </button>
                 </th>
                 <th>Icon</th>
                 <th>
                   <button type="button" className={`th-sort-btn ${sortBy === 'name' ? 'active' : ''}`} onClick={() => toggleSort('name')}>
-                    Name {sortBy === 'name' ? (sortDir === 'asc' ? '▲' : '▼') : '↕'}
+                    Name <SortIcon dir={sortBy === 'name' ? sortDir : null} />
                   </button>
                 </th>
                 <th>
                   <button type="button" className={`th-sort-btn ${sortBy === 'level' ? 'active' : ''}`} onClick={() => toggleSort('level')}>
-                    Lv {sortBy === 'level' ? (sortDir === 'asc' ? '▲' : '▼') : '↕'}
+                    Lv <SortIcon dir={sortBy === 'level' ? sortDir : null} />
                   </button>
                 </th>
                 <th>
                   <button type="button" className={`th-sort-btn ${sortBy === 'specialty' ? 'active' : ''}`} onClick={() => toggleSort('specialty')}>
-                    Specialty {sortBy === 'specialty' ? (sortDir === 'asc' ? '▲' : '▼') : '↕'}
+                    Specialty <SortIcon dir={sortBy === 'specialty' ? sortDir : null} />
                   </button>
                 </th>
                 <th>
                   <button type="button" className={`th-sort-btn ${sortBy === 'hp' ? 'active' : ''}`} onClick={() => toggleSort('hp')}>
-                    HP {sortBy === 'hp' ? (sortDir === 'asc' ? '▲' : '▼') : '↕'}
+                    HP <SortIcon dir={sortBy === 'hp' ? sortDir : null} />
                   </button>
                 </th>
                 <th>
                   <button type="button" className={`th-sort-btn ${sortBy === 'dp' ? 'active' : ''}`} onClick={() => toggleSort('dp')}>
-                    DP {sortBy === 'dp' ? (sortDir === 'asc' ? '▲' : '▼') : '↕'}
+                    DP <SortIcon dir={sortBy === 'dp' ? sortDir : null} />
                   </button>
                 </th>
                 <th>
                   <button type="button" className={`th-sort-btn ${sortBy === 'plusP' ? 'active' : ''}`} onClick={() => toggleSort('plusP')}>
-                    +P {sortBy === 'plusP' ? (sortDir === 'asc' ? '▲' : '▼') : '↕'}
+                    +P <SortIcon dir={sortBy === 'plusP' ? sortDir : null} />
                   </button>
                 </th>
                 <th>
                   <button type="button" className={`th-sort-btn ${sortBy === 'circle' ? 'active' : ''}`} onClick={() => toggleSort('circle')}>
-                    <img src="/assets/digimon/ui/circle.svg" alt="Circle" width={14} height={14} /> Attack {sortBy === 'circle' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
+                    <img src="/assets/digimon/ui/circle.svg" alt="Circle" width={14} height={14} /> Attack <SortIcon dir={sortBy === 'circle' ? sortDir : null} />
                   </button>
                 </th>
                 <th>
                   <button type="button" className={`th-sort-btn ${sortBy === 'triangle' ? 'active' : ''}`} onClick={() => toggleSort('triangle')}>
-                    <img src="/assets/digimon/ui/triangle.svg" alt="Triangle" width={14} height={14} /> Attack {sortBy === 'triangle' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
+                    <img src="/assets/digimon/ui/triangle.svg" alt="Triangle" width={14} height={14} /> Attack <SortIcon dir={sortBy === 'triangle' ? sortDir : null} />
                   </button>
                 </th>
                 <th>
                   <button type="button" className={`th-sort-btn ${sortBy === 'x' ? 'active' : ''}`} onClick={() => toggleSort('x')}>
-                    <img src="/assets/digimon/ui/x.svg" alt="X" width={14} height={14} /> Attack {sortBy === 'x' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
+                    <img src="/assets/digimon/ui/x.svg" alt="X" width={14} height={14} /> Attack <SortIcon dir={sortBy === 'x' ? sortDir : null} />
                   </button>
                 </th>
                 <th>
                   <button type="button" className={`th-sort-btn ${sortBy === 'support' ? 'active' : ''}`} onClick={() => toggleSort('support')}>
-                    Support / Effect {sortBy === 'support' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
+                    Support / Effect <SortIcon dir={sortBy === 'support' ? sortDir : null} />
                   </button>
                 </th>
                 <th>Actions</th>
@@ -422,9 +417,18 @@ export function DigimonCardsExplorer({
 
               {card.specialty !== 'Option' ? (
                 <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.2rem' }}>
-                  <div><strong style={{ color: 'var(--text-muted)' }}>◯ </strong><AttackText text={card.circle} /></div>
-                  <div><strong style={{ color: 'var(--text-muted)' }}>△ </strong><AttackText text={card.triangle} /></div>
-                  <div><strong style={{ color: 'var(--text-muted)' }}>✕ </strong><AttackText text={card.x} /></div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                    <img src="/assets/digimon/ui/circle.svg" alt="Circle" width={14} height={14} className="attack-inline-icon" />
+                    <AttackText text={card.circle} />
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                    <img src="/assets/digimon/ui/triangle.svg" alt="Triangle" width={14} height={14} className="attack-inline-icon" />
+                    <AttackText text={card.triangle} />
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                    <img src="/assets/digimon/ui/x.svg" alt="X" width={14} height={14} className="attack-inline-icon" />
+                    <AttackText text={card.x} />
+                  </div>
                   {card.support && (
                     <div style={{ marginTop: '0.2rem', color: 'var(--crystal)' }}>
                       <strong>Support: </strong><AttackText text={card.support} />

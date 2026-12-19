@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import { BookmarkButton } from '@/components/BookmarkButton';
 import { useBookmarks } from '@/components/BookmarksProvider';
 import { DetailModal } from '@/components/DetailModal';
+import { SortIcon, StarIcon } from '@/components/Icons';
 import { SearchInput } from '@/components/SearchInput';
 import { useViewMode, ViewModeToggle } from '@/components/ViewModeToggle';
 import type { OctopathCrossLinks, OctopathEquipmentRecord } from '@/lib/octopath-data';
@@ -129,6 +130,7 @@ export function OctopathEquipmentExplorer({
   const visible = filtered.slice(0, visibleCount);
 
   function toggleSort(key: SortKey) {
+    setVisibleCount(PAGE_SIZE);
     if (sortKey === key) {
       setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
     } else {
@@ -145,10 +147,9 @@ export function OctopathEquipmentExplorer({
             key={t.key}
             type="button"
             role="tab"
-            aria-selected={!favOnly && tab === t.key}
-            className={`cat-tab ${!favOnly && tab === t.key ? 'active' : ''}`}
+            aria-selected={tab === t.key}
+            className={`cat-tab ${tab === t.key ? 'active' : ''}`}
             onClick={() => {
-              setFavOnly(false);
               setTab(t.key);
               setSubType('all');
               setVisibleCount(PAGE_SIZE);
@@ -174,17 +175,14 @@ export function OctopathEquipmentExplorer({
               : undefined
           }
         >
-          <span aria-hidden="true">★</span>
+          <StarIcon size={14} filled={favOnly} />
           <span>Bookmarks</span>
           <span className="cat-count">{favCount}</span>
         </button>
       </div>
 
       <section className="filter-card" aria-label="Filter Octopath equipment">
-        <div
-          className="filter-grid"
-          style={{ gridTemplateColumns: 'minmax(200px, 1fr) minmax(145px, 185px) minmax(125px, 150px) minmax(150px, 195px)' }}
-        >
+        <div className="filter-grid filter-grid-equal-4">
           <SearchInput
             value={search}
             onChange={(v) => {
@@ -238,6 +236,7 @@ export function OctopathEquipmentExplorer({
               const [k, d] = e.target.value.split(':');
               setSortKey(k);
               setSortDir(d as 'asc' | 'desc');
+              setVisibleCount(PAGE_SIZE);
             }}
             aria-label="Sort equipment"
           >
@@ -257,6 +256,7 @@ export function OctopathEquipmentExplorer({
           <button
             type="button"
             className={`filter-pill ${subType === 'all' ? 'active' : ''}`}
+            aria-pressed={subType === 'all'}
             onClick={() => {
               setSubType('all');
               setVisibleCount(PAGE_SIZE);
@@ -269,6 +269,7 @@ export function OctopathEquipmentExplorer({
               key={st}
               type="button"
               className={`filter-pill ${subType === st ? 'active' : ''}`}
+              aria-pressed={subType === st}
               onClick={() => {
                 setSubType(st);
                 setVisibleCount(PAGE_SIZE);
@@ -298,7 +299,7 @@ export function OctopathEquipmentExplorer({
                   setVisibleCount(PAGE_SIZE);
                 }}
               >
-                Reset
+                Reset filters
               </button>
             )}
             <ViewModeToggle mode={viewMode} onChange={setViewMode} />
@@ -322,9 +323,10 @@ export function OctopathEquipmentExplorer({
               setStatFilter('all');
               setMinStat(0);
               setFavOnly(false);
+              setVisibleCount(PAGE_SIZE);
             }}
           >
-            Clear Filters
+            Reset filters
           </button>
         </div>
       ) : viewMode === 'table' ? (
@@ -334,12 +336,12 @@ export function OctopathEquipmentExplorer({
               <tr>
                 <th>
                   <button type="button" className={`th-sort-btn ${sortKey === 'name' ? 'active' : ''}`} onClick={() => toggleSort('name')}>
-                    Item {sortKey === 'name' ? (sortDir === 'asc' ? '▲' : '▼') : '↕'}
+                    Item <SortIcon dir={sortKey === 'name' ? sortDir : null} />
                   </button>
                 </th>
                 <th>
                   <button type="button" className={`th-sort-btn ${sortKey === 'type' ? 'active' : ''}`} onClick={() => toggleSort('type')}>
-                    Type {sortKey === 'type' ? (sortDir === 'asc' ? '▲' : '▼') : '↕'}
+                    Type <SortIcon dir={sortKey === 'type' ? sortDir : null} />
                   </button>
                 </th>
                 {STAT_COLS.map((c) => (
@@ -351,13 +353,13 @@ export function OctopathEquipmentExplorer({
                     >
                       <img src={c.icon} alt="" width={14} height={14} aria-hidden="true" />
                       <span>{c.short}</span>
-                      {sortKey === c.key ? (sortDir === 'asc' ? '▲' : '▼') : ''}
+                      <SortIcon dir={sortKey === c.key ? sortDir : null} />
                     </button>
                   </th>
                 ))}
                 <th>
                   <button type="button" className={`th-sort-btn ${sortKey === 'cost' ? 'active' : ''}`} onClick={() => toggleSort('cost')}>
-                    Price {sortKey === 'cost' ? (sortDir === 'asc' ? '▲' : '▼') : '↕'}
+                    Price <SortIcon dir={sortKey === 'cost' ? sortDir : null} />
                   </button>
                 </th>
                 <th>Source &amp; Cross-Links</th>
@@ -374,7 +376,14 @@ export function OctopathEquipmentExplorer({
                   <tr
                     key={item.id}
                     className="table-row-clickable"
+                    tabIndex={0}
                     onClick={() => setSelectedItem(item)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setSelectedItem(item);
+                      }
+                    }}
                   >
                     <td style={{ fontWeight: 600, whiteSpace: 'nowrap', color: 'var(--crystal)' }}>
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
@@ -452,8 +461,15 @@ export function OctopathEquipmentExplorer({
               <article
                 key={item.id}
                 className="codex-card codex-card-interactive"
+                tabIndex={0}
                 style={{ cursor: 'pointer' }}
                 onClick={() => setSelectedItem(item)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setSelectedItem(item);
+                  }
+                }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.6rem' }}>
                   <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center', minWidth: 0 }}>

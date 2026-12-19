@@ -295,7 +295,7 @@ export function DigimonDecksHub({
 
             {/* Card Picker */}
             <div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'minmax(200px, 1fr) auto', gap: '0.75rem', alignItems: 'center', marginBottom: '0.65rem' }}>
+              <div className="filter-grid filter-grid-2" style={{ marginBottom: '0.65rem' }}>
                 <SearchInput
                   value={cardSearch}
                   onChange={setCardSearch}
@@ -308,6 +308,7 @@ export function DigimonDecksHub({
                       key={sp}
                       type="button"
                       className={`filter-pill ${specFilter === sp ? 'active' : ''}`}
+                      aria-pressed={specFilter === sp}
                       onClick={() => setSpecFilter(sp)}
                     >
                       {sp === 'all' ? 'All' : sp}

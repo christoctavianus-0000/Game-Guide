@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { BookmarkButton } from '@/components/BookmarkButton';
+import { useBookmarks } from '@/components/BookmarksProvider';
 import { SearchInput } from '@/components/SearchInput';
 import type { Bd2BndCardRecord, Bd2BndOpponentRecord } from '@/lib/codex-data';
 
@@ -16,10 +17,14 @@ export function BndExplorer({
   opponents?: Bd2BndOpponentRecord[];
   initialQuery?: string;
 }) {
+  const { isBookmarked, countByPrefix } = useBookmarks();
   const [search, setSearch] = useState(initialQuery);
   const [classification, setClassification] = useState<(typeof CARD_CLASSES)[number]>('all');
   const [tier, setTier] = useState('all');
+  const [favOnly, setFavOnly] = useState(false);
   const [oppRegion, setOppRegion] = useState('all');
+
+  const favCount = countByPrefix('bd2:bnd_card:');
 
   const oppRegions = useMemo(() => {
     return Array.from(new Set(opponents.map((o) => o.region))).sort();
@@ -33,6 +38,7 @@ export function BndExplorer({
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return cards.filter((card) => {
+      if (favOnly && !isBookmarked(`bd2:bnd_card:${card.id}`)) return false;
       if (classification !== 'all' && card.classification !== classification) return false;
       if (tier !== 'all' && String(card.tier) !== tier) return false;
       if (!q) return true;
@@ -40,12 +46,12 @@ export function BndExplorer({
         .toLowerCase()
         .includes(q);
     });
-  }, [cards, search, classification, tier]);
+  }, [cards, search, classification, tier, favOnly, isBookmarked]);
 
   return (
     <>
       <section className="filter-card" aria-label="Filter B 'n' D cards">
-        <div className="filter-grid" style={{ gridTemplateColumns: 'minmax(200px, 1fr) minmax(140px, 180px) auto' }}>
+        <div className="filter-grid filter-grid-3">
           <SearchInput
             value={search}
             onChange={setSearch}
@@ -74,16 +80,41 @@ export function BndExplorer({
                 key={c}
                 type="button"
                 className={`filter-pill ${classification === c ? 'active' : ''}`}
+                aria-pressed={classification === c}
                 onClick={() => setClassification(c)}
               >
                 {c === 'all' ? 'All Cards' : `${c}s`}
               </button>
             ))}
+            <button
+              type="button"
+              className={`filter-pill ${favOnly ? 'active' : ''}`}
+              aria-pressed={favOnly}
+              onClick={() => setFavOnly((v) => !v)}
+            >
+              ★ Bookmarks ({favCount})
+            </button>
           </div>
         </div>
 
-        <div style={{ marginTop: '0.85rem', fontSize: '0.86rem', color: 'var(--text-muted)' }}>
-          Showing <strong style={{ color: 'var(--text-primary)' }}>{filtered.length}</strong> of {cards.length} cards
+        <div style={{ marginTop: '0.85rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.6rem', fontSize: '0.86rem', color: 'var(--text-muted)' }}>
+          <span>
+            Showing <strong style={{ color: 'var(--text-primary)' }}>{filtered.length}</strong> of {cards.length} cards
+          </span>
+          {(search || classification !== 'all' || tier !== 'all' || favOnly) && (
+            <button
+              type="button"
+              className="btn-ghost"
+              onClick={() => {
+                setSearch('');
+                setClassification('all');
+                setTier('all');
+                setFavOnly(false);
+              }}
+            >
+              Reset filters
+            </button>
+          )}
         </div>
       </section>
 
@@ -100,6 +131,7 @@ export function BndExplorer({
             <button
               type="button"
               className={`filter-pill ${oppRegion === 'all' ? 'active' : ''}`}
+              aria-pressed={oppRegion === 'all'}
               onClick={() => setOppRegion('all')}
             >
               All Regions ({opponents.length})
@@ -109,6 +141,7 @@ export function BndExplorer({
                 key={reg}
                 type="button"
                 className={`filter-pill ${oppRegion === reg ? 'active' : ''}`}
+                aria-pressed={oppRegion === reg}
                 onClick={() => setOppRegion(reg)}
               >
                 {reg}
@@ -162,7 +195,24 @@ export function BndExplorer({
         </details>
       )}
 
-      <section className="card-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))' }} aria-label="B 'n' D card gallery">
+      {filtered.length === 0 ? (
+        <div className="codex-card" style={{ textAlign: 'center', padding: '2rem', alignItems: 'center' }}>
+          <p style={{ color: 'var(--text-muted)' }}>No B &apos;n&apos; D cards match your current filters.</p>
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => {
+              setSearch('');
+              setClassification('all');
+              setTier('all');
+              setFavOnly(false);
+            }}
+          >
+            Reset filters
+          </button>
+        </div>
+      ) : (
+      <section className="card-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(340px, 100%), 1fr))' }} aria-label="B 'n' D card gallery">
         {filtered.map((card) => (
           <article key={card.id} className="codex-card" style={{ flexDirection: 'row', alignItems: 'stretch', gap: '1rem' }}>
             <div style={{ flexShrink: 0, width: '124px' }}>
@@ -210,6 +260,7 @@ export function BndExplorer({
           </article>
         ))}
       </section>
+      )}
     </>
   );
 }

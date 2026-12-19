@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { GridIcon, TableIcon } from '@/components/Icons';
 
 export type ViewMode = 'table' | 'grid';
 
@@ -51,7 +52,7 @@ export function ViewModeToggle({
         aria-pressed={mode === 'table'}
         onClick={() => onChange('table')}
       >
-        <span aria-hidden="true">☰</span>
+        <TableIcon size={15} />
         <span>Table</span>
       </button>
       <button
@@ -60,7 +61,7 @@ export function ViewModeToggle({
         aria-pressed={mode === 'grid'}
         onClick={() => onChange('grid')}
       >
-        <span aria-hidden="true">⊞</span>
+        <GridIcon size={15} />
         <span>Grid</span>
       </button>
     </div>

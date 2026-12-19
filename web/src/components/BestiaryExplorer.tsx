@@ -4,7 +4,9 @@ import { useMemo, useState } from 'react';
 import { BookmarkButton } from '@/components/BookmarkButton';
 import { useBookmarks } from '@/components/BookmarksProvider';
 import { DetailModal } from '@/components/DetailModal';
+import { SortIcon } from '@/components/Icons';
 import { SearchInput } from '@/components/SearchInput';
+import { SpawnRadar } from '@/components/SpawnRadar';
 import { useViewMode, ViewModeToggle } from '@/components/ViewModeToggle';
 import type { Bd2EnemyRecord } from '@/lib/codex-data';
 
@@ -95,7 +97,7 @@ export function BestiaryExplorer({
   return (
     <>
       <section className="filter-card" aria-label="Filter Bravely Default II bestiary">
-        <div className="filter-grid" style={{ gridTemplateColumns: 'minmax(200px, 1fr) minmax(150px, 200px) auto' }}>
+        <div className="filter-grid filter-grid-3">
           <SearchInput
             value={search}
             onChange={setSearch}
@@ -123,11 +125,9 @@ export function BestiaryExplorer({
               <button
                 key={c}
                 type="button"
-                className={`filter-pill ${!favOnly && classification === c ? 'active' : ''}`}
-                onClick={() => {
-                  setFavOnly(false);
-                  setClassification(c);
-                }}
+                className={`filter-pill ${classification === c ? 'active' : ''}`}
+                aria-pressed={classification === c}
+                onClick={() => setClassification(c)}
               >
                 {c === 'all' ? 'All' : c === 'Monster' ? 'Regular' : c}
               </button>
@@ -167,7 +167,7 @@ export function BestiaryExplorer({
                   setFavOnly(false);
                 }}
               >
-                Reset
+                Reset filters
               </button>
             )}
             <ViewModeToggle mode={viewMode} onChange={setViewMode} />
@@ -175,7 +175,23 @@ export function BestiaryExplorer({
         </div>
       </section>
 
-      {viewMode === 'table' ? (
+      {filtered.length === 0 ? (
+        <div className="codex-card" style={{ textAlign: 'center', padding: '2rem', alignItems: 'center' }}>
+          <p style={{ color: 'var(--text-muted)' }}>No enemies match your current filters.</p>
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => {
+              setSearch('');
+              setClassification('all');
+              setFamily('all');
+              setFavOnly(false);
+            }}
+          >
+            Reset filters
+          </button>
+        </div>
+      ) : viewMode === 'table' ? (
         <div className="table-wrap">
           <table className="codex-table" aria-label="BD2 Bestiary table">
             <thead>
@@ -193,7 +209,7 @@ export function BestiaryExplorer({
                       className={`th-sort-btn ${sortField === field ? 'active' : ''}`}
                       onClick={() => toggleSort(field)}
                     >
-                      {label} {sortField === field ? (sortDir === 'asc' ? '▲' : '▼') : '↕'}
+                      {label} <SortIcon dir={sortField === field ? sortDir : null} />
                     </button>
                   </th>
                 ))}
@@ -210,8 +226,15 @@ export function BestiaryExplorer({
                   <tr
                     key={enemy.id}
                     className="table-row-clickable"
+                    tabIndex={0}
                     style={isSpoiler ? { filter: 'blur(4px)', opacity: 0.65 } : undefined}
                     onClick={() => setSelectedEnemy(enemy)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setSelectedEnemy(enemy);
+                      }
+                    }}
                   >
                     <td style={{ fontWeight: 600, whiteSpace: 'nowrap', color: 'var(--crystal)' }}>{enemy.name}</td>
                     <td style={{ whiteSpace: 'nowrap' }}>
@@ -278,8 +301,15 @@ export function BestiaryExplorer({
               <article
                 key={enemy.id}
                 className="codex-card codex-card-interactive"
+                tabIndex={0}
                 style={{ cursor: 'pointer', ...(isSpoiler ? { filter: 'blur(5px)', opacity: 0.7 } : {}) }}
                 onClick={() => setSelectedEnemy(enemy)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setSelectedEnemy(enemy);
+                  }
+                }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem' }}>
                   <div>
@@ -318,29 +348,12 @@ export function BestiaryExplorer({
                       border: '1px solid var(--border-subtle)',
                     }}
                   >
-                    <svg
-                      viewBox="0 0 100 100"
-                      width={64}
-                      height={64}
-                      role="img"
-                      aria-label={`${enemy.spawnCoords.region} spawn radar at ${enemy.spawnCoords.sector}`}
-                      style={{
-                        flexShrink: 0,
-                        borderRadius: '6px',
-                        border: '1px solid var(--border-card)',
-                        background: 'var(--bg-abyss)',
-                      }}
-                    >
-                      <line x1="50" y1="6" x2="50" y2="94" stroke="currentColor" strokeOpacity="0.18" strokeDasharray="2 2" />
-                      <line x1="6" y1="50" x2="94" y2="50" stroke="currentColor" strokeOpacity="0.18" strokeDasharray="2 2" />
-                      <rect x="6" y="6" width="88" height="88" rx="6" fill="none" stroke="currentColor" strokeOpacity="0.22" />
-                      <text x="50" y="16" textAnchor="middle" fontSize="9" fill="currentColor" opacity="0.6">N</text>
-                      <text x="50" y="92" textAnchor="middle" fontSize="9" fill="currentColor" opacity="0.6">S</text>
-                      <text x="12" y="53" textAnchor="middle" fontSize="9" fill="currentColor" opacity="0.6">W</text>
-                      <text x="88" y="53" textAnchor="middle" fontSize="9" fill="currentColor" opacity="0.6">E</text>
-                      <circle cx={Math.max(8, Math.min(92, enemy.spawnCoords.x))} cy={Math.max(8, Math.min(92, enemy.spawnCoords.y))} r="10" fill="#fbbf24" fillOpacity="0.25" />
-                      <circle cx={Math.max(8, Math.min(92, enemy.spawnCoords.x))} cy={Math.max(8, Math.min(92, enemy.spawnCoords.y))} r="5" fill="#fbbf24" stroke="#ffffff" strokeWidth="1.5" />
-                    </svg>
+                    <SpawnRadar
+                      x={enemy.spawnCoords.x}
+                      y={enemy.spawnCoords.y}
+                      size={64}
+                      label={`${enemy.spawnCoords.region} spawn radar at ${enemy.spawnCoords.sector}`}
+                    />
                     <div style={{ fontSize: '0.78rem', lineHeight: 1.4 }}>
                       <div style={{ fontWeight: 700, color: 'var(--gold)' }}>
                         {enemy.spawnCoords.region} · {enemy.spawnCoords.sector}
@@ -429,29 +442,12 @@ export function BestiaryExplorer({
                   flexWrap: 'wrap',
                 }}
               >
-                <svg
-                  viewBox="0 0 100 100"
-                  width={84}
-                  height={84}
-                  role="img"
-                  aria-label={`${selectedEnemy.spawnCoords.region} spawn radar`}
-                  style={{
-                    flexShrink: 0,
-                    borderRadius: '8px',
-                    border: '1px solid var(--border-card)',
-                    background: 'var(--bg-abyss)',
-                  }}
-                >
-                  <line x1="50" y1="6" x2="50" y2="94" stroke="currentColor" strokeOpacity="0.18" strokeDasharray="2 2" />
-                  <line x1="6" y1="50" x2="94" y2="50" stroke="currentColor" strokeOpacity="0.18" strokeDasharray="2 2" />
-                  <rect x="6" y="6" width="88" height="88" rx="6" fill="none" stroke="currentColor" strokeOpacity="0.22" />
-                  <text x="50" y="16" textAnchor="middle" fontSize="9" fill="currentColor" opacity="0.6">N</text>
-                  <text x="50" y="92" textAnchor="middle" fontSize="9" fill="currentColor" opacity="0.6">S</text>
-                  <text x="12" y="53" textAnchor="middle" fontSize="9" fill="currentColor" opacity="0.6">W</text>
-                  <text x="88" y="53" textAnchor="middle" fontSize="9" fill="currentColor" opacity="0.6">E</text>
-                  <circle cx={Math.max(8, Math.min(92, selectedEnemy.spawnCoords.x))} cy={Math.max(8, Math.min(92, selectedEnemy.spawnCoords.y))} r="10" fill="#fbbf24" fillOpacity="0.25" />
-                  <circle cx={Math.max(8, Math.min(92, selectedEnemy.spawnCoords.x))} cy={Math.max(8, Math.min(92, selectedEnemy.spawnCoords.y))} r="5" fill="#fbbf24" stroke="#ffffff" strokeWidth="1.5" />
-                </svg>
+                <SpawnRadar
+                  x={selectedEnemy.spawnCoords.x}
+                  y={selectedEnemy.spawnCoords.y}
+                  size={120}
+                  label={`${selectedEnemy.spawnCoords.region} spawn radar`}
+                />
                 <div style={{ flex: 1, minWidth: '180px', fontSize: '0.86rem', lineHeight: 1.45 }}>
                   <div style={{ fontWeight: 700, color: 'var(--gold)' }}>
                     Spawn Pin · {selectedEnemy.spawnCoords.region} ({selectedEnemy.spawnCoords.sector})

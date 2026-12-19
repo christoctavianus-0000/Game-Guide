@@ -1,12 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { authClient } from '@/lib/auth-client';
 
 export function UserMenu() {
   const router = useRouter();
+  const pathname = usePathname();
   const { data: session, isPending } = authClient.useSession();
   const [signingOut, setSigningOut] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -15,9 +16,14 @@ export function UserMenu() {
     setMounted(true);
   }, []);
 
+  const authHref =
+    pathname && pathname !== '/auth'
+      ? `/auth?next=${encodeURIComponent(pathname)}`
+      : '/auth';
+
   if (!mounted || isPending) {
     return (
-      <Link href="/auth" className="btn-ghost" aria-label="Account sign in">
+      <Link href={authHref} className="btn-ghost" aria-label="Account sign in">
         Account
       </Link>
     );
@@ -25,7 +31,7 @@ export function UserMenu() {
 
   if (!session?.user) {
     return (
-      <Link href="/auth" className="btn-primary">
+      <Link href={authHref} className="btn-primary">
         Sign In
       </Link>
     );

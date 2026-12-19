@@ -11,8 +11,12 @@ export const metadata: Metadata = {
     'All 24 Asterisk jobs of Bravely Default II with S–E weapon aptitudes, dual specialties, Asterisk holders, and Lv. 1–15 ability trees.',
 };
 
-export default async function Bd2JobsPage() {
-  const jobs = await getBd2Jobs();
+export default async function Bd2JobsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const [jobs, params] = await Promise.all([getBd2Jobs(), searchParams]);
 
   return (
     <>
@@ -34,7 +38,7 @@ export default async function Bd2JobsPage() {
           </p>
         </section>
 
-        <JobsExplorer jobs={jobs} />
+        <JobsExplorer jobs={jobs} initialQuery={params.q ?? ''} />
       </main>
     </>
   );

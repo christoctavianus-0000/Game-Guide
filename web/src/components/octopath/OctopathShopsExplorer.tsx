@@ -24,6 +24,11 @@ export function OctopathShopsExplorer({
   const [search, setSearch] = useState(initialQuery);
   const [sortOrder, setSortOrder] = useState<SortOrder>('location-asc');
 
+  const totalStock = useMemo(
+    () => shops.reduce((sum, s) => sum + (s.items?.length ?? 0), 0),
+    [shops]
+  );
+
   const rows = useMemo(() => {
     const q = search.trim().toLowerCase();
     const list: {
@@ -70,10 +75,7 @@ export function OctopathShopsExplorer({
   return (
     <>
       <section className="filter-card" aria-label="Filter Octopath town shops">
-        <div
-          className="filter-grid"
-          style={{ gridTemplateColumns: 'minmax(200px, 1fr) minmax(180px, 230px) minmax(160px, 200px)' }}
-        >
+        <div className="filter-grid filter-grid-equal-3">
           <SearchInput
             value={search}
             onChange={setSearch}
@@ -112,7 +114,7 @@ export function OctopathShopsExplorer({
 
         <div style={{ marginTop: '0.85rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.86rem', color: 'var(--text-muted)' }}>
           <span>
-            Showing <strong style={{ color: 'var(--text-primary)' }}>{rows.length}</strong> stock entries
+            Showing <strong style={{ color: 'var(--text-primary)' }}>{Math.min(rows.length, 300)}</strong> of {rows.length} matching ({totalStock} total stock entries)
           </span>
           {(search || selectedShop !== 'all') && (
             <button
@@ -123,7 +125,7 @@ export function OctopathShopsExplorer({
                 setSelectedShop('all');
               }}
             >
-              Reset
+              Reset filters
             </button>
           )}
         </div>
@@ -144,7 +146,17 @@ export function OctopathShopsExplorer({
             {rows.length === 0 ? (
               <tr>
                 <td colSpan={5} style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-muted)' }}>
-                  No shop items match your search.
+                  <p style={{ marginBottom: '0.75rem' }}>No shop items match your search.</p>
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    onClick={() => {
+                      setSearch('');
+                      setSelectedShop('all');
+                    }}
+                  >
+                    Reset filters
+                  </button>
                 </td>
               </tr>
             ) : (

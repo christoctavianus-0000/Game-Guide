@@ -1,6 +1,7 @@
 'use client';
 
 import { useBookmarks } from '@/components/BookmarksProvider';
+import { StarIcon } from '@/components/Icons';
 import { authClient } from '@/lib/auth-client';
 
 export function BookmarkButton({
@@ -36,7 +37,7 @@ export function BookmarkButton({
       }}
       title={session?.user ? 'Synced to your Neon cloud account' : 'Saved locally in browser (sign in to sync)'}
     >
-      <span aria-hidden="true">{bookmarked ? '★' : '☆'}</span>
+      <StarIcon size={14} filled={bookmarked} />
       {!compact && <span>{bookmarked ? 'Bookmarked' : label}</span>}
     </button>
   );

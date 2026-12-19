@@ -194,7 +194,8 @@ export function resolveStandardFusion(
   c1: DigimonCardRecord,
   c2: DigimonCardRecord,
   cards: DigimonCardRecord[],
-  fusionData: DigimonFusionData
+  fusionData: DigimonFusionData,
+  resultPoolMap?: Map<string, { card: DigimonCardRecord; rv: number }[]>
 ): DigimonCardRecord[] {
   const m1 = parseInt(String(c1.materialValue), 10);
   const m2 = parseInt(String(c2.materialValue), 10);
@@ -204,7 +205,7 @@ export function resolveStandardFusion(
   if (!resultColor) return [];
 
   const sum = m1 + m2;
-  const pool = buildResultPool(cards).get(resultColor) ?? [];
+  const pool = (resultPoolMap ?? buildResultPool(cards)).get(resultColor) ?? [];
   let targetPool = pool.filter((p) => p.rv === sum);
 
   if (targetPool.length === 0) {
@@ -319,6 +320,7 @@ export function findCombinations(
   const targetResultVal = parseInt(String(targetCard.resultValue), 10);
   const targetColor = SPEC_TO_COLOR[targetCard.specialty];
   if (!Number.isNaN(targetResultVal) && targetResultVal > 0 && targetColor) {
+    const resultPoolMap = buildResultPool(cards);
     for (let i = 0; i < cards.length; i += 1) {
       const c1 = cards[i];
       const m1 = parseInt(String(c1.materialValue), 10);
@@ -330,7 +332,7 @@ export function findCombinations(
         if (Number.isNaN(m2)) continue;
 
         if (lookupResultColor(c1, c2, fusionData) !== targetColor) continue;
-        const resolved = resolveStandardFusion(c1, c2, cards, fusionData);
+        const resolved = resolveStandardFusion(c1, c2, cards, fusionData, resultPoolMap);
         if (!resolved.some((r) => r.name === targetCard.name)) continue;
 
         const key = pairKey(c1, c2);

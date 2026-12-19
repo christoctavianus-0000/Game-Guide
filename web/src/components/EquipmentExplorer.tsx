@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { BookmarkButton } from '@/components/BookmarkButton';
 import { useBookmarks } from '@/components/BookmarksProvider';
 import { DetailModal } from '@/components/DetailModal';
+import { SortIcon } from '@/components/Icons';
 import { SearchInput } from '@/components/SearchInput';
 import { useViewMode, ViewModeToggle } from '@/components/ViewModeToggle';
 import type { Bd2EquipmentRecord } from '@/lib/codex-data';
@@ -69,7 +70,7 @@ export function EquipmentExplorer({
   return (
     <>
       <section className="filter-card" aria-label="Filter Bravely Default II equipment">
-        <div className="filter-grid" style={{ gridTemplateColumns: 'minmax(200px, 1fr) minmax(150px, 200px) auto' }}>
+        <div className="filter-grid filter-grid-3">
           <SearchInput
             value={search}
             onChange={setSearch}
@@ -101,9 +102,9 @@ export function EquipmentExplorer({
               <button
                 key={c}
                 type="button"
-                className={`filter-pill ${!favOnly && category === c ? 'active' : ''}`}
+                className={`filter-pill ${category === c ? 'active' : ''}`}
+                aria-pressed={category === c}
                 onClick={() => {
-                  setFavOnly(false);
                   setCategory(c);
                   if (c !== 'Weapons' && c !== 'all') setSubtype('all');
                 }}
@@ -138,7 +139,7 @@ export function EquipmentExplorer({
                   setFavOnly(false);
                 }}
               >
-                Reset Filters
+                Reset filters
               </button>
             )}
             <ViewModeToggle mode={viewMode} onChange={setViewMode} />
@@ -146,14 +147,30 @@ export function EquipmentExplorer({
         </div>
       </section>
 
-      {viewMode === 'table' ? (
+      {filtered.length === 0 ? (
+        <div className="codex-card" style={{ textAlign: 'center', padding: '2rem', alignItems: 'center' }}>
+          <p style={{ color: 'var(--text-muted)' }}>No equipment matches your current filters.</p>
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => {
+              setSearch('');
+              setCategory('all');
+              setSubtype('all');
+              setFavOnly(false);
+            }}
+          >
+            Reset filters
+          </button>
+        </div>
+      ) : viewMode === 'table' ? (
         <div className="table-wrap">
           <table className="codex-table">
             <thead>
               <tr>
                 <th>
                   <button type="button" className={`th-sort-btn ${sortKey === 'name' ? 'active' : ''}`} onClick={() => toggleSort('name')}>
-                    Item {sortKey === 'name' ? (sortDir === 'asc' ? '▲' : '▼') : '↕'}
+                    Item <SortIcon dir={sortKey === 'name' ? sortDir : null} />
                   </button>
                 </th>
                 <th>Category</th>
@@ -167,7 +184,7 @@ export function EquipmentExplorer({
                 ] as [SortField, string][]).map(([k, l]) => (
                   <th key={k}>
                     <button type="button" className={`th-sort-btn ${sortKey === k ? 'active' : ''}`} onClick={() => toggleSort(k)}>
-                      {l} {sortKey === k ? (sortDir === 'asc' ? '▲' : '▼') : '↕'}
+                      {l} <SortIcon dir={sortKey === k ? sortDir : null} />
                     </button>
                   </th>
                 ))}
@@ -184,7 +201,14 @@ export function EquipmentExplorer({
                   <tr
                     key={item.id}
                     className="table-row-clickable"
+                    tabIndex={0}
                     onClick={() => setSelectedItem(item)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setSelectedItem(item);
+                      }
+                    }}
                   >
                     <td style={{ fontWeight: 600, whiteSpace: 'nowrap', color: 'var(--crystal)' }}>{item.name}</td>
                     <td style={{ whiteSpace: 'nowrap' }}>
@@ -224,7 +248,14 @@ export function EquipmentExplorer({
                 key={item.id}
                 className="codex-card codex-card-interactive"
                 style={{ cursor: 'pointer' }}
+                tabIndex={0}
                 onClick={() => setSelectedItem(item)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setSelectedItem(item);
+                  }
+                }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem' }}>
                   <div>
