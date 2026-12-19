@@ -145,8 +145,8 @@ export default async function Bd2JobDetailPage({
               Lv. 1–15 Ability Progression ({abilities.length} Abilities)
             </h2>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', fontSize: '0.8rem' }}>
-              <span className="stat-pill">Master (Lv. 12): <strong>{jpToMaster} JP</strong></span>
-              <span className="stat-pill" style={{ borderColor: 'var(--border-gold)', color: 'var(--gold)' }}>
+              <span className="stat-chip">Master (Lv. 12): <strong>{jpToMaster} JP</strong></span>
+              <span className="stat-chip" style={{ borderColor: 'var(--border-gold)', color: 'var(--gold)' }}>
                 Legendary (Lv. 15): <strong>{jpToLegend} JP</strong>
               </span>
             </div>

@@ -12,7 +12,11 @@ export default async function AuthPage({
 }) {
   const session = await getServerSession();
   const params = await searchParams;
-  const nextPath = params.next && params.next.startsWith('/') ? params.next : '/bd2';
+  const rawNext = params.next ?? '';
+  const nextPath =
+    rawNext.startsWith('/') && !rawNext.startsWith('//') && !rawNext.includes('\\')
+      ? rawNext
+      : '/';
 
   if (session?.user) {
     redirect(nextPath);
@@ -29,7 +33,7 @@ export default async function AuthPage({
           <div className="hero-kicker">Portable Self-Hosted Account</div>
           <h1 className="hero-title">Sign In to Game Guide</h1>
           <p className="hero-lead">
-            Sync your Bravely Default II bookmarks and quest completion across devices, publish 4-character party builds, and join discussions.
+            Sync your bookmarks and progress across Digimon Card Battle, Octopath Traveler 0, and Bravely Default II, publish community decks and party builds, and join strategy discussions.
           </p>
         </section>
 

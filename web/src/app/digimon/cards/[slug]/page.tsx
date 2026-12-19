@@ -132,16 +132,19 @@ export default async function DigimonCardDetailPage({
 
               {card.specialty !== 'Option' ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.92rem' }}>
-                  <div>
-                    <strong style={{ color: 'var(--text-muted)' }}>◯ Circle: </strong>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                    <img src="/assets/digimon/ui/circle.svg" alt="Circle" width={15} height={15} className="attack-inline-icon" />
+                    <strong style={{ color: 'var(--text-muted)' }}>Circle: </strong>
                     <AttackText text={card.circle} />
                   </div>
-                  <div>
-                    <strong style={{ color: 'var(--text-muted)' }}>△ Triangle: </strong>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                    <img src="/assets/digimon/ui/triangle.svg" alt="Triangle" width={15} height={15} className="attack-inline-icon" />
+                    <strong style={{ color: 'var(--text-muted)' }}>Triangle: </strong>
                     <AttackText text={card.triangle} />
                   </div>
-                  <div>
-                    <strong style={{ color: 'var(--text-muted)' }}>✕ X Attack: </strong>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                    <img src="/assets/digimon/ui/x.svg" alt="X Attack" width={15} height={15} className="attack-inline-icon" />
+                    <strong style={{ color: 'var(--text-muted)' }}>X Attack: </strong>
                     <AttackText text={card.x} />
                   </div>
                   {card.support && (

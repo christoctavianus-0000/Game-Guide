@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
+import { SearchInput } from '@/components/SearchInput';
 import type { Bd2JobRecord } from '@/lib/codex-data';
 
 const ROLES = ['all', 'Attacker', 'Defender', 'Healer', 'Supporter', 'Specialist'] as const;
@@ -16,8 +17,14 @@ const WEAPON_KEYS = [
   ['shield', 'Shd'],
 ] as const;
 
-export function JobsExplorer({ jobs }: { jobs: Bd2JobRecord[] }) {
-  const [search, setSearch] = useState('');
+export function JobsExplorer({
+  jobs,
+  initialQuery = '',
+}: {
+  jobs: Bd2JobRecord[];
+  initialQuery?: string;
+}) {
+  const [search, setSearch] = useState(initialQuery);
   const [role, setRole] = useState<(typeof ROLES)[number]>('all');
 
   const filtered = useMemo(() => {
@@ -44,40 +51,13 @@ export function JobsExplorer({ jobs }: { jobs: Bd2JobRecord[] }) {
   return (
     <>
       <section className="filter-card" aria-label="Filter Bravely Default II jobs">
-        <div className="filter-grid">
-          <div className="search-box">
-            <svg
-              className="search-icon"
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <circle cx="11" cy="11" r="8" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
-            <input
-              type="search"
-              className="search-input"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by job, Asterisk holder, specialty..."
-              aria-label="Search jobs"
-            />
-            {search && (
-              <button
-                type="button"
-                className="clear-search-btn"
-                onClick={() => setSearch('')}
-                aria-label="Clear search"
-              >
-                ✕
-              </button>
-            )}
-          </div>
+        <div className="filter-grid filter-grid-2">
+          <SearchInput
+            value={search}
+            onChange={setSearch}
+            placeholder="Search by job, Asterisk holder, specialty..."
+            ariaLabel="Search jobs"
+          />
 
           <div className="filter-pills" role="group" aria-label="Filter by role">
             {ROLES.map((r) => (
@@ -85,6 +65,7 @@ export function JobsExplorer({ jobs }: { jobs: Bd2JobRecord[] }) {
                 key={r}
                 type="button"
                 className={`filter-pill ${role === r ? 'active' : ''}`}
+                aria-pressed={role === r}
                 onClick={() => setRole(r)}
               >
                 {r === 'all' ? 'All Roles' : r}
@@ -106,12 +87,27 @@ export function JobsExplorer({ jobs }: { jobs: Bd2JobRecord[] }) {
                 setRole('all');
               }}
             >
-              Reset Filters
+              Reset filters
             </button>
           )}
         </div>
       </section>
 
+      {filtered.length === 0 ? (
+        <div className="codex-card" style={{ textAlign: 'center', padding: '2rem', alignItems: 'center' }}>
+          <p style={{ color: 'var(--text-muted)' }}>No jobs match your current filters.</p>
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => {
+              setSearch('');
+              setRole('all');
+            }}
+          >
+            Reset filters
+          </button>
+        </div>
+      ) : (
       <section className="card-grid" aria-label="Asterisk jobs grid">
         {filtered.map((job) => (
           <article key={job.id} className="codex-card codex-card-interactive">
@@ -183,6 +179,7 @@ export function JobsExplorer({ jobs }: { jobs: Bd2JobRecord[] }) {
           </article>
         ))}
       </section>
+      )}
     </>
   );
 }

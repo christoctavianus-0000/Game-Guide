@@ -1,6 +1,6 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { authClient } from '@/lib/auth-client';
 
@@ -8,12 +8,15 @@ export function BuildVoteButton({
   buildId,
   initialCount,
   initialVoted,
+  nextPath,
 }: {
   buildId: string;
   initialCount: number;
   initialVoted: boolean;
+  nextPath?: string;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
   const { data: session } = authClient.useSession();
   const [count, setCount] = useState(initialCount);
   const [voted, setVoted] = useState(initialVoted);
@@ -21,7 +24,8 @@ export function BuildVoteButton({
 
   async function handleVote() {
     if (!session?.user) {
-      router.push('/auth?next=/bd2/builds');
+      const target = nextPath || pathname || '/';
+      router.push(`/auth?next=${encodeURIComponent(target)}`);
       return;
     }
     if (busy) return;

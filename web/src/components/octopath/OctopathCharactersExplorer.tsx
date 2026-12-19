@@ -3,18 +3,25 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { BookmarkButton } from '@/components/BookmarkButton';
+import { useBookmarks } from '@/components/BookmarksProvider';
 import { SearchInput } from '@/components/SearchInput';
 import type { OctopathCharacterRecord, OctopathJobRecord } from '@/lib/octopath-data';
 
 export function OctopathCharactersExplorer({
   characters,
   jobs,
+  initialQuery = '',
 }: {
   characters: OctopathCharacterRecord[];
   jobs: OctopathJobRecord[];
+  initialQuery?: string;
 }) {
-  const [search, setSearch] = useState('');
+  const { isBookmarked, countByPrefix } = useBookmarks();
+  const [search, setSearch] = useState(initialQuery);
   const [jobFilter, setJobFilter] = useState('all');
+  const [favOnly, setFavOnly] = useState(false);
+
+  const favCount = countByPrefix('octopath:character:');
 
   const uniqueJobs = useMemo(() => {
     return Array.from(new Set(characters.map((c) => c.job).filter(Boolean))).sort();
@@ -23,6 +30,7 @@ export function OctopathCharactersExplorer({
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return characters.filter((c) => {
+      if (favOnly && !isBookmarked(`octopath:character:${c.id}`)) return false;
       if (jobFilter !== 'all' && c.job !== jobFilter) return false;
       if (!q) return true;
       const hay = [
@@ -37,12 +45,12 @@ export function OctopathCharactersExplorer({
         .toLowerCase();
       return hay.includes(q);
     });
-  }, [characters, search, jobFilter]);
+  }, [characters, search, jobFilter, favOnly, isBookmarked]);
 
   return (
     <>
       <section className="filter-card" aria-label="Filter Octopath travelers">
-        <div className="filter-grid">
+        <div className="filter-grid filter-grid-3">
           <SearchInput
             value={search}
             onChange={setSearch}
@@ -63,27 +71,52 @@ export function OctopathCharactersExplorer({
               </option>
             ))}
           </select>
+          <button
+            type="button"
+            className={`filter-pill ${favOnly ? 'active' : ''}`}
+            aria-pressed={favOnly}
+            onClick={() => setFavOnly((v) => !v)}
+          >
+            ★ Bookmarks ({favCount})
+          </button>
         </div>
 
         <div style={{ marginTop: '0.85rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.86rem', color: 'var(--text-muted)' }}>
           <span>
             Showing <strong style={{ color: 'var(--text-primary)' }}>{filtered.length}</strong> of {characters.length} travelers
           </span>
-          {(search || jobFilter !== 'all') && (
+          {(search || jobFilter !== 'all' || favOnly) && (
             <button
               type="button"
               className="btn-ghost"
               onClick={() => {
                 setSearch('');
                 setJobFilter('all');
+                setFavOnly(false);
               }}
             >
-              Reset Filters
+              Reset filters
             </button>
           )}
         </div>
       </section>
 
+      {filtered.length === 0 ? (
+        <div className="codex-card" style={{ textAlign: 'center', padding: '2rem', alignItems: 'center', marginBottom: '2rem' }}>
+          <p style={{ color: 'var(--text-muted)' }}>No travelers match your current filters.</p>
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => {
+              setSearch('');
+              setJobFilter('all');
+              setFavOnly(false);
+            }}
+          >
+            Reset filters
+          </button>
+        </div>
+      ) : (
       <section className="card-grid" aria-label="Travelers grid" style={{ marginBottom: '2rem' }}>
         {filtered.map((c) => (
           <article key={c.id} className="codex-card codex-card-interactive">
@@ -140,6 +173,7 @@ export function OctopathCharactersExplorer({
           </article>
         ))}
       </section>
+      )}
 
       {jobs.length > 0 && (
         <details className="filter-card" open>

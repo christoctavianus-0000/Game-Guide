@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import { BookmarkButton } from '@/components/BookmarkButton';
 import { useBookmarks } from '@/components/BookmarksProvider';
 import { DetailModal } from '@/components/DetailModal';
+import { SortIcon } from '@/components/Icons';
 import { SearchInput } from '@/components/SearchInput';
 import { useViewMode, ViewModeToggle } from '@/components/ViewModeToggle';
 import type { OctopathCrossLinks, OctopathNpcRecord } from '@/lib/octopath-data';
@@ -78,6 +79,7 @@ export function OctopathNpcsExplorer({
   const visible = filtered.slice(0, visibleCount);
 
   function toggleSort(field: SortField) {
+    setVisibleCount(PAGE_SIZE);
     if (sortField === field) {
       setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
     } else {
@@ -124,10 +126,7 @@ export function OctopathNpcsExplorer({
   return (
     <>
       <section className="filter-card" aria-label="Filter Octopath townspeople">
-        <div
-          className="filter-grid"
-          style={{ gridTemplateColumns: 'minmax(200px, 1fr) minmax(150px, 210px) auto' }}
-        >
+        <div className="filter-grid filter-grid-3">
           <SearchInput
             value={search}
             onChange={(v) => {
@@ -175,6 +174,7 @@ export function OctopathNpcsExplorer({
               key={t}
               type="button"
               className={`filter-pill ${typeFilter === t ? 'active' : ''}`}
+              aria-pressed={typeFilter === t}
               onClick={() => {
                 setTypeFilter(t);
                 setVisibleCount(PAGE_SIZE);
@@ -202,7 +202,7 @@ export function OctopathNpcsExplorer({
                   setVisibleCount(PAGE_SIZE);
                 }}
               >
-                Reset
+                Reset filters
               </button>
             )}
             <ViewModeToggle mode={viewMode} onChange={setViewMode} />
@@ -222,9 +222,10 @@ export function OctopathNpcsExplorer({
               setTypeFilter('all');
               setArea('all');
               setFavOnly(false);
+              setVisibleCount(PAGE_SIZE);
             }}
           >
-            Clear Filters
+            Reset filters
           </button>
         </div>
       ) : viewMode === 'table' ? (
@@ -244,7 +245,7 @@ export function OctopathNpcsExplorer({
                       className={`th-sort-btn ${sortField === field ? 'active' : ''}`}
                       onClick={() => toggleSort(field)}
                     >
-                      {label} {sortField === field ? (sortDir === 'asc' ? '▲' : '▼') : '↕'}
+                      {label} <SortIcon dir={sortField === field ? sortDir : null} />
                     </button>
                   </th>
                 ))}
@@ -260,7 +261,14 @@ export function OctopathNpcsExplorer({
                   <tr
                     key={npc.id}
                     className="table-row-clickable"
+                    tabIndex={0}
                     onClick={() => setSelectedNpc(npc)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setSelectedNpc(npc);
+                      }
+                    }}
                   >
                     <td style={{ fontWeight: 600, whiteSpace: 'nowrap', color: 'var(--crystal)' }}>{npc.name}</td>
                     <td><span className="role-badge">{npc.type}</span></td>
@@ -299,8 +307,15 @@ export function OctopathNpcsExplorer({
               <article
                 key={npc.id}
                 className="codex-card codex-card-interactive"
+                tabIndex={0}
                 style={{ cursor: 'pointer' }}
                 onClick={() => setSelectedNpc(npc)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setSelectedNpc(npc);
+                  }
+                }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem' }}>
                   <div>

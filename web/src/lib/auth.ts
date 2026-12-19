@@ -37,6 +37,15 @@ function buildTrustedOrigins(): string[] {
   return Array.from(new Set(origins.filter((v): v is string => Boolean(v))));
 }
 
+function resolveAuthSecret(): string {
+  const secret = process.env.BETTER_AUTH_SECRET;
+  if (secret) return secret;
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('BETTER_AUTH_SECRET environment variable must be set in production.');
+  }
+  return 'dev-only-secret-change-in-production';
+}
+
 function createAuth(db: DbClient) {
   return betterAuth({
     database: drizzleAdapter(db, {
@@ -48,7 +57,7 @@ function createAuth(db: DbClient) {
     },
     socialProviders: buildSocialProviders(),
     trustedOrigins: buildTrustedOrigins(),
-    secret: process.env.BETTER_AUTH_SECRET || 'dev-only-secret-change-in-production',
+    secret: resolveAuthSecret(),
     baseURL: process.env.BETTER_AUTH_URL || process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
   });
 }

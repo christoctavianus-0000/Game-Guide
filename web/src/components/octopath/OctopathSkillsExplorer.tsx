@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { BookmarkButton } from '@/components/BookmarkButton';
 import { useBookmarks } from '@/components/BookmarksProvider';
 import { DetailModal } from '@/components/DetailModal';
+import { SortIcon, StarIcon } from '@/components/Icons';
 import { SearchInput } from '@/components/SearchInput';
 import { useViewMode, ViewModeToggle } from '@/components/ViewModeToggle';
 import type { OctopathSkillRecord } from '@/lib/octopath-data';
@@ -136,6 +137,7 @@ export function OctopathSkillsExplorer({
   const visible = filtered.slice(0, visibleCount);
 
   function toggleSort(field: SortField) {
+    setVisibleCount(PAGE_SIZE);
     if (sortField === field) {
       setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
     } else {
@@ -152,10 +154,9 @@ export function OctopathSkillsExplorer({
             key={c.key}
             type="button"
             role="tab"
-            aria-selected={!favOnly && category === c.key}
-            className={`cat-tab ${!favOnly && category === c.key ? 'active' : ''}`}
+            aria-selected={category === c.key}
+            className={`cat-tab ${category === c.key ? 'active' : ''}`}
             onClick={() => {
-              setFavOnly(false);
               setCategory(c.key);
               setSubType('all');
               setVisibleCount(PAGE_SIZE);
@@ -181,17 +182,14 @@ export function OctopathSkillsExplorer({
               : undefined
           }
         >
-          <span aria-hidden="true">★</span>
+          <StarIcon size={14} filled={favOnly} />
           <span>Bookmarks</span>
           <span className="cat-count">{favCount}</span>
         </button>
       </div>
 
       <section className="filter-card" aria-label="Filter Octopath skills">
-        <div
-          className="filter-grid"
-          style={{ gridTemplateColumns: 'minmax(210px, 1fr) repeat(3, minmax(130px, 175px))' }}
-        >
+        <div className="filter-grid filter-grid-equal-4">
           <SearchInput
             value={search}
             onChange={(v) => {
@@ -244,6 +242,7 @@ export function OctopathSkillsExplorer({
               const [f, d] = e.target.value.split(':');
               setSortField(f as SortField);
               setSortDir(d as 'asc' | 'desc');
+              setVisibleCount(PAGE_SIZE);
             }}
             aria-label="Sort skills"
           >
@@ -260,6 +259,7 @@ export function OctopathSkillsExplorer({
             <button
               type="button"
               className={`filter-pill ${subType === 'all' ? 'active' : ''}`}
+              aria-pressed={subType === 'all'}
               onClick={() => {
                 setSubType('all');
                 setVisibleCount(PAGE_SIZE);
@@ -272,6 +272,7 @@ export function OctopathSkillsExplorer({
                 key={st}
                 type="button"
                 className={`filter-pill ${subType === st ? 'active' : ''}`}
+                aria-pressed={subType === st}
                 onClick={() => {
                   setSubType(st);
                   setVisibleCount(PAGE_SIZE);
@@ -302,7 +303,7 @@ export function OctopathSkillsExplorer({
                   setVisibleCount(PAGE_SIZE);
                 }}
               >
-                Reset
+                Reset filters
               </button>
             )}
             <ViewModeToggle mode={viewMode} onChange={setViewMode} />
@@ -326,9 +327,10 @@ export function OctopathSkillsExplorer({
               setTargetFilter('all');
               setSpFilter('all');
               setFavOnly(false);
+              setVisibleCount(PAGE_SIZE);
             }}
           >
-            Clear Filters
+            Reset filters
           </button>
         </div>
       ) : viewMode === 'table' ? (
@@ -348,7 +350,7 @@ export function OctopathSkillsExplorer({
                       className={`th-sort-btn ${sortField === field ? 'active' : ''}`}
                       onClick={() => toggleSort(field)}
                     >
-                      {label} {sortField === field ? (sortDir === 'asc' ? '▲' : '▼') : '↕'}
+                      {label} <SortIcon dir={sortField === field ? sortDir : null} />
                     </button>
                   </th>
                 ))}
@@ -359,7 +361,7 @@ export function OctopathSkillsExplorer({
                     className={`th-sort-btn ${sortField === 'potency' ? 'active' : ''}`}
                     onClick={() => toggleSort('potency')}
                   >
-                    Boost Ratios {sortField === 'potency' ? (sortDir === 'asc' ? '▲' : '▼') : '↕'}
+                    Boost Ratios <SortIcon dir={sortField === 'potency' ? sortDir : null} />
                   </button>
                 </th>
                 <th>Effect</th>
@@ -371,7 +373,14 @@ export function OctopathSkillsExplorer({
                 <tr
                   key={s.id}
                   className="table-row-clickable"
+                  tabIndex={0}
                   onClick={() => setSelectedSkill(s)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelectedSkill(s);
+                    }
+                  }}
                 >
                   <td style={{ fontWeight: 600, whiteSpace: 'nowrap', color: 'var(--crystal)' }}>
                     {s.name}
@@ -418,8 +427,15 @@ export function OctopathSkillsExplorer({
             <article
               key={s.id}
               className="codex-card codex-card-interactive"
+              tabIndex={0}
               style={{ cursor: 'pointer' }}
               onClick={() => setSelectedSkill(s)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setSelectedSkill(s);
+                }
+              }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem' }}>
                 <div>

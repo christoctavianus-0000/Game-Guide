@@ -108,7 +108,7 @@ export function QuestsExplorer({
   return (
     <>
       <section className="filter-card" aria-label="Filter Bravely Default II quests">
-        <div className="filter-grid" style={{ gridTemplateColumns: '1fr' }}>
+        <div style={{ display: 'grid', gap: '1rem' }}>
           <SearchInput
             value={search}
             onChange={setSearch}
@@ -122,6 +122,7 @@ export function QuestsExplorer({
                 key={f}
                 type="button"
                 className={`filter-pill ${filter === f ? 'active' : ''}`}
+                aria-pressed={filter === f}
                 onClick={() => setFilter(f)}
               >
                 {f === 'all'
@@ -141,19 +142,48 @@ export function QuestsExplorer({
             Showing <strong style={{ color: 'var(--text-primary)' }}>{filtered.length}</strong> of {quests.length} · Completed:{' '}
             <strong style={{ color: 'var(--green)' }}>{completedCount}/{quests.length}</strong>
           </span>
-          <span>
-            Sync:{' '}
-            <strong style={{ color: syncStatus === 'cloud' ? 'var(--green)' : 'var(--crystal)' }}>
-              {syncStatus === 'cloud'
-                ? 'Neon Cloud Synced'
-                : syncStatus === 'saving'
-                  ? 'Saving to Neon...'
-                  : 'Browser Local (Sign in to sync)'}
-            </strong>
-          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+            {(search || filter !== 'all') && (
+              <button
+                type="button"
+                className="btn-ghost"
+                onClick={() => {
+                  setSearch('');
+                  setFilter('all');
+                }}
+              >
+                Reset filters
+              </button>
+            )}
+            <span>
+              Sync:{' '}
+              <strong style={{ color: syncStatus === 'cloud' ? 'var(--green)' : 'var(--crystal)' }}>
+                {syncStatus === 'cloud'
+                  ? 'Neon Cloud Synced'
+                  : syncStatus === 'saving'
+                    ? 'Saving to Neon...'
+                    : 'Browser Local (Sign in to sync)'}
+              </strong>
+            </span>
+          </div>
         </div>
       </section>
 
+      {filtered.length === 0 ? (
+        <div className="codex-card" style={{ textAlign: 'center', padding: '2rem', alignItems: 'center' }}>
+          <p style={{ color: 'var(--text-muted)' }}>No quests match your current filters.</p>
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => {
+              setSearch('');
+              setFilter('all');
+            }}
+          >
+            Reset filters
+          </button>
+        </div>
+      ) : (
       <section className="card-grid" aria-label="Side quest cards">
         {filtered.map((quest) => {
           const isDone = Boolean(doneMap[quest.id]);
@@ -202,6 +232,7 @@ export function QuestsExplorer({
           );
         })}
       </section>
+      )}
     </>
   );
 }

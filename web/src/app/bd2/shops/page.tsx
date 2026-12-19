@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default async function Bd2ShopsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ town?: string }>;
+  searchParams: Promise<{ town?: string; q?: string }>;
 }) {
   const [shops, params] = await Promise.all([getBd2Shops(), searchParams]);
 
@@ -37,7 +37,7 @@ export default async function Bd2ShopsPage({
           </p>
         </section>
 
-        <ShopsExplorer shops={shops} initialTown={params.town ?? ''} />
+        <ShopsExplorer shops={shops} initialTown={params.town ?? ''} initialQuery={params.q ?? ''} />
       </main>
     </>
   );

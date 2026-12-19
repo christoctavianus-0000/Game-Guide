@@ -215,6 +215,29 @@ export interface PublicBuildView {
 
 const BD2_DIR = path.resolve(process.cwd(), '..', 'Bravely Default 2');
 const jsonCache = new Map<string, unknown[]>();
+let cachedDigimonJson: Record<string, unknown>[] | null = null;
+
+function readFallbackDigimonCards(): Record<string, unknown>[] {
+  if (cachedDigimonJson) return cachedDigimonJson;
+  const digimonPath = path.resolve(process.cwd(), '..', 'Digimon Card Battle', 'allCards.json');
+  if (!fs.existsSync(digimonPath)) return [];
+  const parsed = JSON.parse(fs.readFileSync(digimonPath, 'utf8'));
+  cachedDigimonJson = Array.isArray(parsed) ? (parsed as Record<string, unknown>[]) : [];
+  return cachedDigimonJson;
+}
+
+function escapeIlike(value: string): string {
+  return value.replace(/[\\%_]/g, (ch) => `\\${ch}`);
+}
+
+function scoreSearchMatch(lowerQuery: string, name: string, summary: string, extraText: string): number {
+  const lowerName = name.toLowerCase();
+  if (lowerName === lowerQuery) return 4;
+  if (lowerName.startsWith(lowerQuery)) return 3;
+  if (lowerName.includes(lowerQuery)) return 2;
+  if (summary.toLowerCase().includes(lowerQuery) || extraText.toLowerCase().includes(lowerQuery)) return 1;
+  return 0;
+}
 
 function readFallbackJson<T>(filename: string): T[] {
   if (jsonCache.has(filename)) {
@@ -424,9 +447,11 @@ export async function searchEntities(options: {
   }
 
   const db = getDb();
+  const lower = query.toLowerCase();
+
   if (db) {
     try {
-      const pattern = `%${query}%`;
+      const pattern = `%${escapeIlike(query)}%`;
       const conditions = [
         eq(entities.gameSlug, game),
         or(ilike(entities.name, pattern), ilike(entities.searchText, pattern)),
@@ -437,6 +462,7 @@ export async function searchEntities(options: {
         conditions.push(ne(entities.kind, 'fusion_config'));
       }
 
+      const fetchLimit = Math.min(limit * 4, 120);
       const rows = await db
         .select({
           id: entities.id,
@@ -450,55 +476,64 @@ export async function searchEntities(options: {
         })
         .from(entities)
         .where(and(...conditions))
-        .limit(limit);
+        .limit(fetchLimit);
 
-      if (rows.length > 0) {
-        return {
-          items: rows.map((r) => ({
-            id: r.id,
-            gameSlug: r.gameSlug,
-            kind: r.kind,
-            slug: r.slug,
-            name: r.name,
-            category: r.category,
-            summary: r.summary,
-            href: buildEntityHref(r.gameSlug, r.kind, r.slug, r.data),
-          })),
-          source: 'postgres',
-        };
-      }
+      const ranked = rows
+        .map((r) => ({
+          row: r,
+          score: scoreSearchMatch(lower, r.name, r.summary, ''),
+        }))
+        .sort((a, b) => b.score - a.score || a.row.name.localeCompare(b.row.name))
+        .slice(0, limit);
+
+      return {
+        items: ranked.map(({ row: r }) => ({
+          id: r.id,
+          gameSlug: r.gameSlug,
+          kind: r.kind,
+          slug: r.slug,
+          name: r.name,
+          category: r.category,
+          summary: r.summary,
+          href: buildEntityHref(r.gameSlug, r.kind, r.slug, r.data),
+        })),
+        source: 'postgres',
+      };
     } catch {
-      // Fallback
+      // Fallback to local JSON only when DB query errors
     }
   }
 
-  const lower = query.toLowerCase();
-  const results: SearchResultItem[] = [];
+  const scoredResults: { item: SearchResultItem; score: number }[] = [];
 
   if (game === 'digimon') {
-    const digimonPath = path.resolve(process.cwd(), '..', 'Digimon Card Battle', 'allCards.json');
-    if (fs.existsSync(digimonPath)) {
-      const digiCards = JSON.parse(fs.readFileSync(digimonPath, 'utf8')) as Record<string, unknown>[];
+    if (!options.kind || options.kind === 'all' || options.kind === 'card') {
+      const digiCards = readFallbackDigimonCards();
       for (const c of digiCards) {
-        if (results.length >= limit) break;
         const no = String(c.no ?? '').padStart(3, '0');
         const name = String(c.name ?? '');
         const slug = `${no}-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}`;
-        if (JSON.stringify(c).toLowerCase().includes(lower)) {
-          results.push({
-            id: `digimon:card:${slug}`,
-            gameSlug: 'digimon',
-            kind: 'card',
-            slug,
-            name,
-            category: String(c.specialty ?? 'Option'),
-            summary: `#${no} Lv.${String(c.level ?? '-')} ${String(c.specialty ?? 'Option')}${c.hp ? ` · HP ${String(c.hp)}` : ''}`,
-            href: `/digimon/cards/${encodeURIComponent(slug)}`,
+        const summary = `#${no} Lv.${String(c.level ?? '-')} ${String(c.specialty ?? 'Option')}${c.hp ? ` · HP ${String(c.hp)}` : ''}`;
+        const score = scoreSearchMatch(lower, name, summary, JSON.stringify(c));
+        if (score > 0) {
+          scoredResults.push({
+            score,
+            item: {
+              id: `digimon:card:${slug}`,
+              gameSlug: 'digimon',
+              kind: 'card',
+              slug,
+              name,
+              category: String(c.specialty ?? 'Option'),
+              summary,
+              href: `/digimon/cards/${encodeURIComponent(slug)}`,
+            },
           });
         }
       }
     }
-    return { items: results, source: 'json-fallback' };
+    scoredResults.sort((a, b) => b.score - a.score || a.item.name.localeCompare(b.item.name));
+    return { items: scoredResults.slice(0, limit).map((s) => s.item), source: 'json-fallback' };
   }
 
   if (game === 'octopath') {
@@ -511,19 +546,23 @@ export async function searchEntities(options: {
     ) => {
       if (options.kind && options.kind !== 'all' && options.kind !== kind) return;
       for (const r of rows) {
-        if (results.length >= limit) break;
-        if (JSON.stringify(r).toLowerCase().includes(lower)) {
-          const slug = String(r.id ?? '');
-          const name = getName(r);
-          results.push({
-            id: `octopath:${kind}:${slug}`,
-            gameSlug: 'octopath',
-            kind,
-            slug,
-            name,
-            category: getCategory(r),
-            summary: getSummary(r),
-            href: buildEntityHref('octopath', kind, slug, r),
+        const slug = String(r.id ?? '');
+        const name = getName(r);
+        const summary = getSummary(r);
+        const score = scoreSearchMatch(lower, name, summary, JSON.stringify(r));
+        if (score > 0) {
+          scoredResults.push({
+            score,
+            item: {
+              id: `octopath:${kind}:${slug}`,
+              gameSlug: 'octopath',
+              kind,
+              slug,
+              name,
+              category: getCategory(r),
+              summary,
+              href: buildEntityHref('octopath', kind, slug, r),
+            },
           });
         }
       }
@@ -578,7 +617,8 @@ export async function searchEntities(options: {
       (r) => String(r.type ?? 'NPC'),
       (r) => `${String(r.area ?? '')}${r.subArea ? ` · ${String(r.subArea)}` : ''}`
     );
-    return { items: results, source: 'json-fallback' };
+    scoredResults.sort((a, b) => b.score - a.score || a.item.name.localeCompare(b.item.name));
+    return { items: scoredResults.slice(0, limit).map((s) => s.item), source: 'json-fallback' };
   }
 
   const pushIfMatch = (
@@ -589,20 +629,23 @@ export async function searchEntities(options: {
   ) => {
     if (options.kind && options.kind !== 'all' && options.kind !== kind) return;
     for (const r of rows) {
-      if (results.length >= limit) break;
       const slug = String(r.id ?? '');
       const name = String(r.name ?? r.town ?? '');
-      const haystack = JSON.stringify(r).toLowerCase();
-      if (haystack.includes(lower)) {
-        results.push({
-          id: `bd2:${kind}:${slug}`,
-          gameSlug: 'bd2',
-          kind,
-          slug,
-          name,
-          category: getCategory(r),
-          summary: getSummary(r),
-          href: buildEntityHref('bd2', kind, slug, r),
+      const summary = getSummary(r);
+      const score = scoreSearchMatch(lower, name, summary, JSON.stringify(r));
+      if (score > 0) {
+        scoredResults.push({
+          score,
+          item: {
+            id: `bd2:${kind}:${slug}`,
+            gameSlug: 'bd2',
+            kind,
+            slug,
+            name,
+            category: getCategory(r),
+            summary,
+            href: buildEntityHref('bd2', kind, slug, r),
+          },
         });
       }
     }
@@ -616,7 +659,8 @@ export async function searchEntities(options: {
   pushIfMatch('shop', readFallbackJson('shopData.json'), (r) => `${String(r.town ?? '')} (${String(r.region ?? '')})`, (r) => String(r.chapter ?? 'Shop'));
   pushIfMatch('bnd_card', readFallbackJson('bndCardData.json'), (r) => `★${String(r.tier ?? '1')} ${String(r.classification ?? '')} — ${String(r.effect ?? '')}`, (r) => String(r.classification ?? 'Monster'));
 
-  return { items: results, source: 'json-fallback' };
+  scoredResults.sort((a, b) => b.score - a.score || a.item.name.localeCompare(b.item.name));
+  return { items: scoredResults.slice(0, limit).map((s) => s.item), source: 'json-fallback' };
 }
 
 export async function getPublicBd2Builds(viewerUserId?: string | null): Promise<PublicBuildView[]> {
@@ -694,7 +738,7 @@ export async function getBd2BuildById(
       })
       .from(builds)
       .innerJoin(user, eq(builds.userId, user.id))
-      .where(eq(builds.id, id))
+      .where(and(eq(builds.id, id), eq(builds.gameSlug, 'bd2')))
       .limit(1);
 
     const row = rows[0];

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { BuildVoteButton } from '@/components/BuildVoteButton';
+import { ClearIcon } from '@/components/Icons';
 import { authClient } from '@/lib/auth-client';
 import type { Bd2AbilityRecord, Bd2JobRecord, PartyMemberSlot, PublicBuildView } from '@/lib/codex-data';
 
@@ -231,11 +232,13 @@ export function BuildsHub({
                         key={p}
                         type="button"
                         className="filter-pill"
-                        style={{ fontSize: '0.74rem', padding: '0.2rem 0.5rem' }}
+                        style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.74rem', padding: '0.2rem 0.5rem' }}
                         onClick={() => removePassive(idx, p)}
                         title="Remove passive"
+                        aria-label={`Remove passive ${p}`}
                       >
-                        {p} ✕
+                        <span>{p}</span>
+                        <ClearIcon size={11} />
                       </button>
                     ))}
                   </div>

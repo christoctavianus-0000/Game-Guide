@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import { BookmarkButton } from '@/components/BookmarkButton';
 import { useBookmarks } from '@/components/BookmarksProvider';
 import { DetailModal } from '@/components/DetailModal';
+import { SortIcon } from '@/components/Icons';
 import { SearchInput } from '@/components/SearchInput';
 import { useViewMode, ViewModeToggle } from '@/components/ViewModeToggle';
 import type { Bd2AbilityRecord } from '@/lib/codex-data';
@@ -78,7 +79,7 @@ export function AbilitiesExplorer({
   return (
     <>
       <section className="filter-card" aria-label="Filter Bravely Default II abilities">
-        <div className="filter-grid" style={{ gridTemplateColumns: 'minmax(200px, 1fr) minmax(180px, 220px) auto' }}>
+        <div className="filter-grid filter-grid-3">
           <SearchInput
             value={search}
             onChange={setSearch}
@@ -106,11 +107,9 @@ export function AbilitiesExplorer({
               <button
                 key={t}
                 type="button"
-                className={`filter-pill ${!favOnly && typeFilter === t ? 'active' : ''}`}
-                onClick={() => {
-                  setFavOnly(false);
-                  setTypeFilter(t);
-                }}
+                className={`filter-pill ${typeFilter === t ? 'active' : ''}`}
+                aria-pressed={typeFilter === t}
+                onClick={() => setTypeFilter(t)}
               >
                 {t === 'all' ? 'All Types' : t === 'Support' ? 'Support (Passive)' : 'Command'}
               </button>
@@ -142,7 +141,7 @@ export function AbilitiesExplorer({
                   setFavOnly(false);
                 }}
               >
-                Reset Filters
+                Reset filters
               </button>
             )}
             <ViewModeToggle mode={viewMode} onChange={setViewMode} />
@@ -150,7 +149,23 @@ export function AbilitiesExplorer({
         </div>
       </section>
 
-      {viewMode === 'table' ? (
+      {filtered.length === 0 ? (
+        <div className="codex-card" style={{ textAlign: 'center', padding: '2rem', alignItems: 'center' }}>
+          <p style={{ color: 'var(--text-muted)' }}>No abilities match your current filters.</p>
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => {
+              setSearch('');
+              setTypeFilter('all');
+              setJobFilter('all');
+              setFavOnly(false);
+            }}
+          >
+            Reset filters
+          </button>
+        </div>
+      ) : viewMode === 'table' ? (
         <div className="table-wrap">
           <table className="codex-table">
             <thead>
@@ -168,7 +183,7 @@ export function AbilitiesExplorer({
                       className={`th-sort-btn ${sortKey === key ? 'active' : ''}`}
                       onClick={() => toggleSort(key)}
                     >
-                      {label} {sortKey === key ? (sortDir === 'asc' ? '▲' : '▼') : '↕'}
+                      {label} <SortIcon dir={sortKey === key ? sortDir : null} />
                     </button>
                   </th>
                 ))}
@@ -182,7 +197,14 @@ export function AbilitiesExplorer({
                   key={ab.id}
                   id={`ability-${ab.id}`}
                   className="table-row-clickable"
+                  tabIndex={0}
                   onClick={() => setSelectedAbility(ab)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelectedAbility(ab);
+                    }
+                  }}
                 >
                   <td style={{ fontWeight: 600, whiteSpace: 'nowrap', color: 'var(--crystal)' }}>{ab.name}</td>
                   <td style={{ whiteSpace: 'nowrap' }} onClick={(e) => e.stopPropagation()}>
@@ -222,7 +244,14 @@ export function AbilitiesExplorer({
               key={ab.id}
               className="codex-card codex-card-interactive"
               style={{ cursor: 'pointer' }}
+              tabIndex={0}
               onClick={() => setSelectedAbility(ab)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setSelectedAbility(ab);
+                }
+              }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem' }}>
                 <div>
@@ -254,6 +283,12 @@ export function AbilitiesExplorer({
             </article>
           ))}
         </section>
+      )}
+
+      {filtered.length > 400 && (
+        <p style={{ marginTop: '0.85rem', textAlign: 'center', fontSize: '0.84rem', color: 'var(--text-muted)' }}>
+          Showing first 400 of {filtered.length} matching abilities. Narrow your search or filter by job to see the rest.
+        </p>
       )}
 
       <DetailModal

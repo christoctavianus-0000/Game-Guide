@@ -10,10 +10,15 @@ export const metadata: Metadata = {
   description: 'All 35 playable travelers and 8 protagonist base jobs in Octopath Traveler 0 with portraits, sprites, weapons, and skills.',
 };
 
-export default async function OctopathCharactersPage() {
-  const [characters, jobs] = await Promise.all([
+export default async function OctopathCharactersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const [characters, jobs, params] = await Promise.all([
     getOctopathCharacters(),
     getOctopathJobs(),
+    searchParams,
   ]);
 
   return (
@@ -36,7 +41,7 @@ export default async function OctopathCharactersPage() {
           </p>
         </section>
 
-        <OctopathCharactersExplorer characters={characters} jobs={jobs} />
+        <OctopathCharactersExplorer characters={characters} jobs={jobs} initialQuery={params.q ?? ''} />
       </main>
     </>
   );

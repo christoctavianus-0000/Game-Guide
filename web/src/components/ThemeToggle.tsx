@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { MoonIcon, SunIcon } from '@/components/Icons';
 
 const SHARED_KEY = 'game_guide_theme';
 
@@ -43,7 +44,7 @@ export function ThemeToggle() {
       aria-label={isLight ? 'Switch to dark theme' : 'Switch to light theme'}
       title={isLight ? 'Switch to dark theme' : 'Switch to light theme'}
     >
-      <span aria-hidden="true">{isLight ? '🌙' : '☀️'}</span>
+      {isLight ? <MoonIcon size={15} /> : <SunIcon size={15} />}
       <span>{isLight ? 'Dark' : 'Light'}</span>
     </button>
   );

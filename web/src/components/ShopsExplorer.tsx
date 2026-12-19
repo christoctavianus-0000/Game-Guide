@@ -10,15 +10,17 @@ const SHOP_CATS = ['all', 'Consumable', 'Weapons', 'Shields', 'Headwear', 'Armor
 export function ShopsExplorer({
   shops,
   initialTown = '',
+  initialQuery = '',
 }: {
   shops: Bd2ShopRecord[];
   initialTown?: string;
+  initialQuery?: string;
 }) {
   const defaultTown =
     shops.find((s) => s.id === initialTown)?.id ?? shops[0]?.id ?? '';
   const [townId, setTownId] = useState(defaultTown);
   const [category, setCategory] = useState<(typeof SHOP_CATS)[number]>('all');
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(initialQuery);
 
   const activeShop = useMemo(
     () => shops.find((s) => s.id === townId) ?? shops[0] ?? null,
@@ -38,7 +40,7 @@ export function ShopsExplorer({
   return (
     <>
       <section className="filter-card" aria-label="Filter town shops">
-        <div className="filter-grid" style={{ gridTemplateColumns: 'minmax(200px, 1fr) minmax(180px, 240px) auto' }}>
+        <div className="filter-grid filter-grid-3">
           <SearchInput
             value={search}
             onChange={setSearch}
@@ -66,12 +68,31 @@ export function ShopsExplorer({
                 key={cat}
                 type="button"
                 className={`filter-pill ${category === cat ? 'active' : ''}`}
+                aria-pressed={category === cat}
                 onClick={() => setCategory(cat)}
               >
                 {cat === 'all' ? 'All Items' : cat}
               </button>
             ))}
           </div>
+        </div>
+
+        <div style={{ marginTop: '0.85rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.6rem', fontSize: '0.86rem', color: 'var(--text-muted)' }}>
+          <span>
+            Showing <strong style={{ color: 'var(--text-primary)' }}>{items.length}</strong> of {activeShop?.inventory?.length ?? 0} items in {activeShop?.town ?? 'shop'}
+          </span>
+          {(search || category !== 'all') && (
+            <button
+              type="button"
+              className="btn-ghost"
+              onClick={() => {
+                setSearch('');
+                setCategory('all');
+              }}
+            >
+              Reset filters
+            </button>
+          )}
         </div>
       </section>
 
@@ -89,6 +110,21 @@ export function ShopsExplorer({
         </section>
       )}
 
+      {items.length === 0 ? (
+        <div className="codex-card" style={{ textAlign: 'center', padding: '2rem', alignItems: 'center' }}>
+          <p style={{ color: 'var(--text-muted)' }}>No shop items match your current filters.</p>
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => {
+              setSearch('');
+              setCategory('all');
+            }}
+          >
+            Reset filters
+          </button>
+        </div>
+      ) : (
       <div className="table-wrap">
         <table className="codex-table">
           <thead>
@@ -123,6 +159,7 @@ export function ShopsExplorer({
           </tbody>
         </table>
       </div>
+      )}
     </>
   );
 }

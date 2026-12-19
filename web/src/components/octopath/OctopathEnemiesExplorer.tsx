@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { BookmarkButton } from '@/components/BookmarkButton';
 import { useBookmarks } from '@/components/BookmarksProvider';
 import { DetailModal } from '@/components/DetailModal';
+import { SortIcon } from '@/components/Icons';
 import { SearchInput } from '@/components/SearchInput';
 import { useViewMode, ViewModeToggle } from '@/components/ViewModeToggle';
 import type { OctopathEnemyRecord } from '@/lib/octopath-data';
@@ -74,6 +75,7 @@ export function OctopathEnemiesExplorer({
   const visible = filtered.slice(0, visibleCount);
 
   function toggleSort(field: SortField) {
+    setVisibleCount(PAGE_SIZE);
     if (sortField === field) {
       setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
     } else {
@@ -85,10 +87,7 @@ export function OctopathEnemiesExplorer({
   return (
     <>
       <section className="filter-card" aria-label="Filter Octopath enemies">
-        <div
-          className="filter-grid"
-          style={{ gridTemplateColumns: 'minmax(200px, 1fr) minmax(150px, 210px) auto' }}
-        >
+        <div className="filter-grid filter-grid-3">
           <SearchInput
             value={search}
             onChange={(v) => {
@@ -136,6 +135,7 @@ export function OctopathEnemiesExplorer({
               key={t}
               type="button"
               className={`filter-pill ${typeFilter === t ? 'active' : ''}`}
+              aria-pressed={typeFilter === t}
               onClick={() => {
                 setTypeFilter(t);
                 setVisibleCount(PAGE_SIZE);
@@ -163,7 +163,7 @@ export function OctopathEnemiesExplorer({
                   setVisibleCount(PAGE_SIZE);
                 }}
               >
-                Reset
+                Reset filters
               </button>
             )}
             <ViewModeToggle mode={viewMode} onChange={setViewMode} />
@@ -183,9 +183,10 @@ export function OctopathEnemiesExplorer({
               setTypeFilter('all');
               setArea('all');
               setFavOnly(false);
+              setVisibleCount(PAGE_SIZE);
             }}
           >
-            Clear Filters
+            Reset filters
           </button>
         </div>
       ) : viewMode === 'table' ? (
@@ -206,7 +207,7 @@ export function OctopathEnemiesExplorer({
                       className={`th-sort-btn ${sortField === field ? 'active' : ''}`}
                       onClick={() => toggleSort(field)}
                     >
-                      {label} {sortField === field ? (sortDir === 'asc' ? '▲' : '▼') : '↕'}
+                      {label} <SortIcon dir={sortField === field ? sortDir : null} />
                     </button>
                   </th>
                 ))}
@@ -217,7 +218,7 @@ export function OctopathEnemiesExplorer({
                     className={`th-sort-btn ${sortField === 'area' ? 'active' : ''}`}
                     onClick={() => toggleSort('area')}
                   >
-                    Region {sortField === 'area' ? (sortDir === 'asc' ? '▲' : '▼') : '↕'}
+                    Region <SortIcon dir={sortField === 'area' ? sortDir : null} />
                   </button>
                 </th>
                 <th>Steal / Drop</th>
@@ -229,7 +230,14 @@ export function OctopathEnemiesExplorer({
                 <tr
                   key={e.id}
                   className="table-row-clickable"
+                  tabIndex={0}
                   onClick={() => setSelectedEnemy(e)}
+                  onKeyDown={(ev) => {
+                    if (ev.key === 'Enter' || ev.key === ' ') {
+                      ev.preventDefault();
+                      setSelectedEnemy(e);
+                    }
+                  }}
                 >
                   <td style={{ fontWeight: 600, whiteSpace: 'nowrap', color: 'var(--crystal)' }}>{e.name}</td>
                   <td>
@@ -293,8 +301,15 @@ export function OctopathEnemiesExplorer({
             <article
               key={e.id}
               className="codex-card codex-card-interactive"
+              tabIndex={0}
               style={{ cursor: 'pointer' }}
               onClick={() => setSelectedEnemy(e)}
+              onKeyDown={(ev) => {
+                if (ev.key === 'Enter' || ev.key === ' ') {
+                  ev.preventDefault();
+                  setSelectedEnemy(e);
+                }
+              }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem' }}>
                 <div>

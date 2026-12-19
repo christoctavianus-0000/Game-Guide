@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     template: '%s — Game Guide Codex',
   },
   description:
-    'Interactive game reference archive powered by Next.js, PostgreSQL, and Drizzle ORM. Piloting Bravely Default II with server search, SEO routes, and user sync.',
+    'Interactive multi-game reference archive covering Digimon Card Battle, Octopath Traveler 0, and Bravely Default II with server search, fusion tools, SEO routes, and account sync.',
 };
 
 export const viewport: Viewport = {
@@ -58,7 +58,7 @@ export default function RootLayout({
         </a>
         <BookmarksProvider>{children}</BookmarksProvider>
         <footer className="site-footer">
-          Game Guide Full-Stack Pilot · Next.js App Router + Drizzle + PostgreSQL + Better Auth
+          Game Guide Codex Library · Digimon Card Battle · Octopath Traveler 0 · Bravely Default II
         </footer>
       </body>
     </html>

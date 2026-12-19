@@ -1,6 +1,10 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useId, useRef } from 'react';
+import { CloseIcon } from '@/components/Icons';
+
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export function DetailModal({
   isOpen,
@@ -19,14 +23,39 @@ export function DetailModal({
   headerAction?: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const titleId = useId();
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+
   useEffect(() => {
     if (!isOpen) return;
     const prevOverflow = document.body.style.overflow;
+    const prevFocused = document.activeElement as HTMLElement | null;
     document.body.style.overflow = 'hidden';
+
+    requestAnimationFrame(() => {
+      closeBtnRef.current?.focus();
+    });
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         onClose();
+        return;
+      }
+      if (e.key === 'Tab' && dialogRef.current) {
+        const focusables = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+        ).filter((el) => el.offsetParent !== null);
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -34,6 +63,7 @@ export function DetailModal({
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
+      prevFocused?.focus();
     };
   }, [isOpen, onClose]);
 
@@ -44,16 +74,16 @@ export function DetailModal({
       className="modal-backdrop"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="detail-modal-title"
+      aria-labelledby={titleId}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="modal-dialog">
+      <div className="modal-dialog" ref={dialogRef}>
         <header className="modal-header">
           <div style={{ minWidth: 0, flex: 1 }}>
             <h2
-              id="detail-modal-title"
+              id={titleId}
               style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(1.2rem, 2.6vw, 1.55rem)' }}
             >
               {title}
@@ -72,12 +102,13 @@ export function DetailModal({
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexShrink: 0 }}>
             {headerAction}
             <button
+              ref={closeBtnRef}
               type="button"
               className="modal-close-btn"
               onClick={onClose}
               aria-label="Close detail dialog"
             >
-              ×
+              <CloseIcon size={18} />
             </button>
           </div>
         </header>
