@@ -573,6 +573,18 @@
         }
         render();
       });
+      elements.searchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && elements.searchInput.value) {
+          e.preventDefault();
+          e.stopPropagation();
+          elements.searchInput.value = '';
+          state.query = '';
+          if (elements.clearSearchBtn) {
+            elements.clearSearchBtn.style.display = 'none';
+          }
+          render();
+        }
+      });
     }
 
     if (elements.clearSearchBtn) {

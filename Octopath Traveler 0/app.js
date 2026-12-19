@@ -248,12 +248,12 @@
 
       let iconHtml = '';
       if (item.icon) {
-        iconHtml = `<img src="${item.icon}" alt="${item.label}" class="subtype-chip-icon" />`;
+        iconHtml = `<img src="${escapeHtml(item.icon)}" alt="${escapeHtml(item.label)}" class="subtype-chip-icon" />`;
       } else if (item.glyph) {
-        iconHtml = `<span>${item.glyph}</span>`;
+        iconHtml = `<span>${escapeHtml(item.glyph)}</span>`;
       }
 
-      chip.innerHTML = `${iconHtml}<span>${item.label}</span>`;
+      chip.innerHTML = `${iconHtml}<span>${escapeHtml(item.label)}</span>`;
       chip.addEventListener('click', () => {
         state.activeSubtype = item.id;
         state.currentPage = 1;
@@ -449,7 +449,7 @@
               const fallbackIcons = /** @type {Record<string, string>} */ ({ Passive: 'assets/icons/icon_passive.png', Buff: 'assets/icons/icon_buff.png', Debuff: 'assets/icons/icon_debuff.png', Recovery: 'assets/icons/icon_recovery.png' });
               if (fallbackIcons[skill.category] || fallbackIcons[skill.subType]) {
                 const fbSrc = fallbackIcons[skill.subType] || fallbackIcons[skill.category];
-                iconHtml = `<img src="${fbSrc}" alt="${skill.subType || skill.category}" class="table-glyph" />`;
+                iconHtml = `<img src="${escapeHtml(fbSrc)}" alt="${escapeHtml(skill.subType || skill.category)}" class="table-glyph" />`;
               } else {
               iconHtml = `<span class="table-glyph">${fallbackGlyphs[skill.category] || '✦'}</span>`;
               }
@@ -926,6 +926,19 @@
         state.currentPage = 1;
         render();
       }, 150);
+    });
+
+    elements.skillSearchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && elements.skillSearchInput.value) {
+        e.preventDefault();
+        e.stopPropagation();
+        clearTimeout(searchDebounce);
+        elements.skillSearchInput.value = '';
+        elements.clearSearchBtn.style.display = 'none';
+        state.searchQuery = '';
+        state.currentPage = 1;
+        render();
+      }
     });
 
     // Clear Search Button

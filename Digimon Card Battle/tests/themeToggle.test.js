@@ -164,13 +164,37 @@ test('Digimon pages: include uniform rail World link, vector search icon, theme-
     assert.match(railMatch[0], /<a[^>]*href="\.\.\/index\.html"[^>]*>/i, `${file} .site-rail must include clickable ../index.html World link`);
     assert.match(railMatch[0], /site-rail-divider/, `${file} .site-rail missing divider`);
 
-    assert.match(html, /<svg[^>]*class="search-icon"[^>]*aria-hidden="true"/i, `${file} missing accessible inline SVG search-icon`);
+    assert.match(html, /<svg[^>]*class="search-icon"[^>]*aria-hidden="true"[^>]*stroke-linecap="round"[^>]*stroke-linejoin="round"/i, `${file} .search-icon SVG must include stroke-linecap="round" stroke-linejoin="round"`);
+    assert.doesNotMatch(html, /id="theme-toggle-btn"/i, `${file} must not include duplicate id="theme-toggle-btn"`);
     assert.doesNotMatch(html, /<input[^>]+type="text"/i, `${file} search inputs should use type="search"`);
     assert.match(html, /<footer\s+class="site-footer">/i, `${file} missing .site-footer`);
   }
 
   const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   assert.match(indexHtml, /id="clearCardSearch"/i, 'index.html missing #clearCardSearch button');
+  assert.match(indexHtml, /id="resetCardFilters"/i, 'index.html missing #resetCardFilters button');
+
+  const fusionHtml = fs.readFileSync(path.join(ROOT, 'fusion.html'), 'utf8');
+  assert.match(fusionHtml, /id="resetFusionFilters"/i, 'fusion.html missing #resetFusionFilters button');
+  for (const clearId of ['clearFusionSearch', 'clearMat1Search', 'clearMat2Search', 'clearSpecialMatSearch', 'clearSpecialResultSearch']) {
+    assert.match(fusionHtml, new RegExp(`id="${clearId}"`, 'i'), `fusion.html missing #${clearId} button`);
+  }
+
+  const appJs = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  assert.match(appJs, /e\.key === 'Escape'/, 'app.js must support Escape-to-clear');
+  assert.match(appJs, /id="resetEmptyCardFilters"/, 'app.js empty state must include Clear All Filters CTA');
+
+  const fusionJs = fs.readFileSync(path.join(ROOT, 'fusion.js'), 'utf8');
+  assert.match(fusionJs, /e\.key === 'Escape'/, 'fusion.js must support Escape-to-clear');
+  assert.match(fusionJs, /resetFusionFilters/, 'fusion.js must wire resetFusionFilters');
+
+  const fusionCss = fs.readFileSync(path.join(ROOT, 'fusion.css'), 'utf8');
+  assert.match(fusionCss, /@media\s*\(hover:\s*hover\)\s*and\s*\(pointer:\s*fine\)/, 'fusion.css must guard :hover rules under @media (hover: hover) and (pointer: fine)');
+  const unguardedHoverLines = fusionCss
+    .replace(/@media\s*\(hover:\s*hover\)\s*and\s*\(pointer:\s*fine\)\s*\{[\s\S]*?\n\}/g, '')
+    .split('\n')
+    .filter(line => line.includes(':hover'));
+  assert.equal(unguardedHoverLines.length, 0, `fusion.css must not have unguarded :hover rules: ${unguardedHoverLines.join('; ')}`);
 
   const metaEl = {
     attributes: { content: '#050a14' },

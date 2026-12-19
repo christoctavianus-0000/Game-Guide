@@ -44,10 +44,18 @@
   justify-content: center;
 }
 
-.fusion-tab-btn:hover {
-  border-color: var(--border-subtle);
-  color: var(--text-primary);
-  background: var(--bg-surface-hover);
+@media (hover: hover) and (pointer: fine) {
+  .fusion-tab-btn:hover {
+    border-color: var(--border-subtle);
+    color: var(--text-primary);
+    background: var(--bg-surface-hover);
+  }
+}
+
+.fusion-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 1rem;
 }
 
 .fusion-tab-btn.active {
@@ -241,9 +249,11 @@
   -webkit-user-select: none;
 }
 
-.sort-btn:hover {
-  border-color: var(--border-neon);
-  color: var(--text-primary);
+@media (hover: hover) and (pointer: fine) {
+  .sort-btn:hover {
+    border-color: var(--border-neon);
+    color: var(--text-primary);
+  }
 }
 
 .sort-btn.active {
@@ -364,12 +374,21 @@
   width: 100%;
   background: var(--bg-abyss);
   border: 1px solid var(--border-card);
-  padding: 0.9rem 1.15rem 0.9rem 2.65rem;
+  padding: 0.9rem 2.45rem 0.9rem 2.65rem;
   color: var(--text-primary);
   border-radius: 9px;
   font-family: var(--font-body);
   font-size: 1rem;
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.search-box input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.search-box .clear-search-btn {
+  right: 0.65rem;
 }
 
 .search-box .search-icon {
@@ -555,11 +574,17 @@
   cursor: pointer;
 }
 
-.fusion-combos-table th.sortable:hover,
 .fusion-combos-table th.sortable:focus-visible {
   color: var(--text-primary);
   background: var(--bg-surface-hover);
   outline: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fusion-combos-table th.sortable:hover {
+    color: var(--text-primary);
+    background: var(--bg-surface-hover);
+  }
 }
 
 .fusion-combos-table th:not(.sortable) {
@@ -628,8 +653,10 @@
   z-index: 2;
 }
 
-.fusion-combos-table tr.combo-row:hover td {
-  background: var(--bg-surface-hover);
+@media (hover: hover) and (pointer: fine) {
+  .fusion-combos-table tr.combo-row:hover td {
+    background: var(--bg-surface-hover);
+  }
 }
 
 .fusion-combos-table tr.clickable-combo,
@@ -637,16 +664,18 @@
   cursor: pointer;
 }
 
-.fusion-combos-table tr.clickable-combo:hover td,
-.fusion-combos-table tr.clickable-result:hover td {
-  background: var(--bg-surface-hover);
-  border-bottom-color: var(--border-neon);
-}
+@media (hover: hover) and (pointer: fine) {
+  .fusion-combos-table tr.clickable-combo:hover td,
+  .fusion-combos-table tr.clickable-result:hover td {
+    background: var(--bg-surface-hover);
+    border-bottom-color: var(--border-neon);
+  }
 
-.fusion-combos-table tr.clickable-combo:hover .combo-name,
-.fusion-combos-table tr.clickable-result:hover .combo-name {
-  color: var(--text-accent);
-  text-decoration: underline;
+  .fusion-combos-table tr.clickable-combo:hover .combo-name,
+  .fusion-combos-table tr.clickable-result:hover .combo-name {
+    color: var(--text-accent);
+    text-decoration: underline;
+  }
 }
 
 /* Special Fusion & Interactive Cells */
@@ -655,9 +684,11 @@
   transition: background-color var(--transition-fast);
 }
 
-.fusion-combos-table .clickable-result:hover .combo-name {
-  color: var(--text-accent);
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .fusion-combos-table .clickable-result:hover .combo-name {
+    color: var(--text-accent);
+    text-decoration: underline;
+  }
 }
 
 .fusion-combos-table .clickable-mat {
@@ -667,13 +698,15 @@
   transition: background-color var(--transition-fast);
 }
 
-.fusion-combos-table .clickable-mat:hover {
-  background: var(--bg-surface-hover);
-}
+@media (hover: hover) and (pointer: fine) {
+  .fusion-combos-table .clickable-mat:hover {
+    background: var(--bg-surface-hover);
+  }
 
-.fusion-combos-table .clickable-mat:hover .combo-name {
-  color: var(--text-accent);
-  text-decoration: underline;
+  .fusion-combos-table .clickable-mat:hover .combo-name {
+    color: var(--text-accent);
+    text-decoration: underline;
+  }
 }
 
 .action-btn.fuse-btn {
@@ -692,10 +725,12 @@
   -webkit-user-select: none;
 }
 
-.action-btn.fuse-btn:hover {
-  background: var(--border-neon);
-  color: #0b1120;
-  box-shadow: 0 0 10px var(--border-neon-glow);
+@media (hover: hover) and (pointer: fine) {
+  .action-btn.fuse-btn:hover {
+    background: var(--border-neon);
+    color: #0b1120;
+    box-shadow: 0 0 10px var(--border-neon-glow);
+  }
 }
 
 /* Empty State */

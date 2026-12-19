@@ -65,7 +65,7 @@
           </div>
         </div>
         <div class="header-actions">
-          <button class="theme-toggle-btn" id="theme-toggle-btn" type="button" aria-label="Switch to Light Mode" title="Switch to Light Mode">
+          <button class="theme-toggle-btn" type="button" aria-label="Switch to Light Mode" title="Switch to Light Mode">
             <span class="theme-icon">☀️</span>
           </button>
         </div>
@@ -90,6 +90,10 @@
         </button>
       </div>
 
+      <div class="fusion-toolbar">
+        <button type="button" class="reset-filters-btn" id="resetFusionFilters">Reset Filters</button>
+      </div>
+
       <!-- Tab 1: Find Recipe for a Target Card -->
       <div id="tab-target-panel" class="fusion-tab-panel active" role="tabpanel" aria-labelledby="tab-btn-target">
         <!-- Search -->
@@ -99,6 +103,7 @@
           <div class="search-box">
             <svg class="search-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             <input type="search" id="fusionSearch" placeholder="Search card name (e.g. Angemon, WarGreymon, Omnimon)..." aria-label="Search card for fusion" list="cardListTarget" autocomplete="off" />
+            <button type="button" class="clear-search-btn" id="clearFusionSearch" title="Clear search" aria-label="Clear search">✕</button>
             <datalist id="cardListTarget"></datalist>
           </div>
         </div>
@@ -126,6 +131,7 @@
               <div class="search-box">
                 <svg class="search-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 <input type="search" id="mat1Search" placeholder="Type Card 1 name..." aria-label="Material Card 1" list="cardList1" autocomplete="off" />
+                <button type="button" class="clear-search-btn" id="clearMat1Search" title="Clear search" aria-label="Clear Material Card 1 search">✕</button>
                 <datalist id="cardList1"></datalist>
               </div>
 
@@ -142,6 +148,7 @@
               <div class="search-box">
                 <svg class="search-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 <input type="search" id="mat2Search" placeholder="Type Card 2 name..." aria-label="Material Card 2" list="cardList2" autocomplete="off" />
+                <button type="button" class="clear-search-btn" id="clearMat2Search" title="Clear search" aria-label="Clear Material Card 2 search">✕</button>
                 <datalist id="cardList2"></datalist>
               </div>
 
@@ -172,6 +179,7 @@
               <div class="search-box">
                 <svg class="search-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 <input type="search" id="specialMatSearch" placeholder="Type material card name (e.g. WarGreymon, Kabuterimon)..." aria-label="Search special fusions by material card" list="cardListSpecialMat" autocomplete="off" />
+                <button type="button" class="clear-search-btn" id="clearSpecialMatSearch" title="Clear search" aria-label="Clear special fusion material search">✕</button>
                 <datalist id="cardListSpecialMat"></datalist>
               </div>
             </div>
@@ -180,6 +188,7 @@
               <div class="search-box">
                 <svg class="search-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 <input type="search" id="specialResultSearch" placeholder="Type result card name (e.g. Omnimon, Rosemon)..." aria-label="Search special fusions by resulting card" list="cardListSpecialResult" autocomplete="off" />
+                <button type="button" class="clear-search-btn" id="clearSpecialResultSearch" title="Clear search" aria-label="Clear special fusion result search">✕</button>
                 <datalist id="cardListSpecialResult"></datalist>
               </div>
             </div>

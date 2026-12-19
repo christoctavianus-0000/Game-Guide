@@ -613,7 +613,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="empty-state">
           <div class="icon"><img src="assets/ui/digivice.svg" alt="" width="48" height="48" class="empty-state-svg" /></div>
           <h3>No fusion result</h3>
-          <p>${escapeHtml(c1.name)} (${isNaN(m1) ? '?' : m1}) + ${escapeHtml(c2.name)} (${isNaN(m2) ? '?' : m2}) = ${sumDisplay} with color ${color1}+${color2} → ${resultColor || '?'}. No card matches.</p>
+          <p>${escapeHtml(c1.name)} (${isNaN(m1) ? '?' : m1}) + ${escapeHtml(c2.name)} (${isNaN(m2) ? '?' : m2}) = ${sumDisplay} with color ${escapeHtml(color1)}+${escapeHtml(color2)} → ${escapeHtml(resultColor || '?')}. No card matches.</p>
         </div>
       `;
       return;
@@ -624,7 +624,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="combinations-header-row">
           <h3>Fusion Result <span class="count">${results.length}</span></h3>
           <div class="combo-filter-box">
-            <span style="font-size: 0.85rem; color: var(--text-secondary);">${escapeHtml(c1.name)} (${isNaN(m1) ? '?' : m1}) + ${escapeHtml(c2.name)} (${isNaN(m2) ? '?' : m2}) = ${sumDisplay} → ${resultColor || '?'}</span>
+            <span style="font-size: 0.85rem; color: var(--text-secondary);">${escapeHtml(c1.name)} (${isNaN(m1) ? '?' : m1}) + ${escapeHtml(c2.name)} (${isNaN(m2) ? '?' : m2}) = ${sumDisplay} → ${escapeHtml(resultColor || '?')}</span>
           </div>
         </div>
         <div class="combinations-table-wrap">
@@ -839,7 +839,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const isActive = specialSort.key === key;
       const ariaSort = isActive ? (specialSort.dir === 'asc' ? 'aria-sort="ascending"' : 'aria-sort="descending"') : '';
       const ind = isActive ? (specialSort.dir === 'asc' ? '▲' : '▼') : '';
-      return `<th class="sortable" data-sort="${key}" ${ariaSort} tabindex="0" role="columnheader" aria-label="${label}, sortable">${label} <span class="sort-ind">${ind}</span></th>`;
+      return `<th class="sortable" data-sort="${escapeHtml(key)}" ${ariaSort} tabindex="0" role="columnheader" aria-label="${escapeHtml(label)}, sortable">${escapeHtml(label)} <span class="sort-ind">${ind}</span></th>`;
     };
 
     const html = `
@@ -970,6 +970,87 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Initial render of special fusions
   renderSpecialFusions();
+
+  // --- Clear Buttons, Escape-to-clear & Reset Filters ---
+  const fusionClearBindings = [
+    {
+      input: searchInput,
+      btn: document.getElementById('clearFusionSearch'),
+      onClear: () => {
+        currentSort = { key: 'sum', dir: 'asc' };
+        currentFilter = '';
+        if (resultContainer) {
+          resultContainer.innerHTML = `
+            <div class="empty-state">
+              <div class="icon"><img src="assets/ui/digivice.svg" alt="" width="48" height="48" class="empty-state-svg" /></div>
+              <h3>Search for a card to begin</h3>
+              <p>Enter a card name above to see all fusion combinations.</p>
+            </div>
+          `;
+        }
+      }
+    },
+    { input: mat1Input, btn: document.getElementById('clearMat1Search'), onClear: renderMaterialResults },
+    { input: mat2Input, btn: document.getElementById('clearMat2Search'), onClear: renderMaterialResults },
+    { input: specialMatSearch, btn: document.getElementById('clearSpecialMatSearch'), onClear: () => renderSpecialFusions() },
+    { input: specialResultSearch, btn: document.getElementById('clearSpecialResultSearch'), onClear: () => renderSpecialFusions() }
+  ];
+
+  function syncClearBtn(input, btn) {
+    if (input && btn && btn.style) {
+      btn.style.display = input.value ? 'block' : 'none';
+    }
+  }
+
+  fusionClearBindings.forEach(({ input, btn, onClear }) => {
+    if (!input) return;
+    syncClearBtn(input, btn);
+    input.addEventListener('input', () => syncClearBtn(input, btn));
+    input.addEventListener('change', () => syncClearBtn(input, btn));
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && input.value) {
+        e.preventDefault();
+        e.stopPropagation();
+        input.value = '';
+        syncClearBtn(input, btn);
+        onClear();
+      }
+    });
+    if (btn) {
+      btn.addEventListener('click', () => {
+        input.value = '';
+        syncClearBtn(input, btn);
+        onClear();
+        input.focus();
+      });
+    }
+  });
+
+  const resetFusionFiltersBtn = document.getElementById('resetFusionFilters');
+  if (resetFusionFiltersBtn) {
+    resetFusionFiltersBtn.addEventListener('click', () => {
+      currentSort = { key: 'sum', dir: 'asc' };
+      currentFilter = '';
+      specialSort = { key: '', dir: 'asc' };
+      currentSpecialFilter = { material: '', result: '', general: '' };
+      if (specialSearch) specialSearch.value = '';
+      fusionClearBindings.forEach(({ input, btn }) => {
+        if (input) input.value = '';
+        syncClearBtn(input, btn);
+      });
+      if (resultContainer) {
+        resultContainer.innerHTML = `
+          <div class="empty-state">
+            <div class="icon"><img src="assets/ui/digivice.svg" alt="" width="48" height="48" class="empty-state-svg" /></div>
+            <h3>Search for a card to begin</h3>
+            <p>Enter a card name above to see all fusion combinations.</p>
+          </div>
+        `;
+      }
+      renderMaterialResults();
+      renderSpecialFusions({ material: '', result: '', general: '' });
+    });
+  }
 
   if (typeof window !== 'undefined') {
     window.DigimonFusion = {

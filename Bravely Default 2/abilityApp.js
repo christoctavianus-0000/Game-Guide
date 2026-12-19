@@ -159,10 +159,12 @@
       tableBody.innerHTML = `
         <tr>
           <td colspan="7" style="text-align: center; padding: 3rem; color: var(--text-muted);">
-            No abilities match your filter criteria.
+            <p style="margin-bottom: 0.75rem;">No abilities match your filter criteria.</p>
+            <button type="button" class="btn-primary" id="reset-empty-btn">Clear All Filters</button>
           </td>
         </tr>
       `;
+      document.getElementById('reset-empty-btn')?.addEventListener('click', resetFilters);
     } else {
       tableBody.innerHTML = abilities.map((a) => {
         const isFav = activeFavs.has(a.id);

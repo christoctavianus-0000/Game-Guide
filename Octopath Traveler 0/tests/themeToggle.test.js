@@ -81,7 +81,7 @@ function createTestEnv(initialStorage = {}) {
 test('Octopath themeToggle: starts with dark theme by default', () => {
   const env = createTestEnv();
   assert.equal(env.document.documentElement.getAttribute('data-theme'), null);
-  assert.equal(env.themeBtn.textContent, '🌙');
+  assert.equal(env.themeBtn.textContent, '☀️');
 });
 
 test('Octopath themeToggle: toggles to light theme on document click delegation', () => {
@@ -93,7 +93,7 @@ test('Octopath themeToggle: toggles to light theme on document click delegation'
   });
 
   assert.equal(env.document.documentElement.getAttribute('data-theme'), 'light');
-  assert.equal(env.themeBtn.textContent, '☀️');
+  assert.equal(env.themeBtn.textContent, '🌙');
   assert.equal(env.store.get('game_guide_theme'), 'light');
   assert.equal(env.store.get('octo0_theme'), 'light');
 });
@@ -109,13 +109,56 @@ test('Octopath themeToggle: persists theme across simulated page navigation', ()
   const page2 = createTestEnv(storedTheme);
 
   assert.equal(page2.document.documentElement.getAttribute('data-theme'), 'light');
-  assert.equal(page2.themeBtn.textContent, '☀️');
+  assert.equal(page2.themeBtn.textContent, '🌙');
 
   // Clicking on Page 2 toggles back to dark
   page2.document.dispatch('click', { target: page2.themeBtn, preventDefault: () => {} });
   assert.equal(page2.document.documentElement.getAttribute('data-theme'), null);
-  assert.equal(page2.themeBtn.textContent, '🌙');
+  assert.equal(page2.themeBtn.textContent, '☀️');
   assert.equal(page2.store.get('game_guide_theme'), 'dark');
+});
+
+test('Root themeToggle: matches dark/light target-theme icon polarity', () => {
+  const store = new Map();
+  const htmlAttrs = {};
+  const btn = {
+    tagName: 'BUTTON',
+    textContent: '',
+    attributes: { class: 'theme-toggle-btn' },
+    setAttribute(k, v) { this.attributes[k] = String(v); },
+    getAttribute(k) { return this.attributes[k] || null; },
+    closest(sel) { return sel.includes('theme-toggle-btn') ? this : null; }
+  };
+  const listeners = {};
+  const document = {
+    documentElement: {
+      setAttribute(k, v) { htmlAttrs[k] = String(v); },
+      getAttribute(k) { return htmlAttrs[k] || null; },
+      removeAttribute(k) { delete htmlAttrs[k]; }
+    },
+    readyState: 'complete',
+    cookie: '',
+    querySelector() { return null; },
+    querySelectorAll(sel) { return sel.includes('theme-toggle-btn') ? [btn] : []; },
+    addEventListener(type, fn) { (listeners[type] = listeners[type] || []).push(fn); },
+    dispatch(type, event) { (listeners[type] || []).forEach(fn => fn(event)); }
+  };
+  const windowObj = {
+    name: '',
+    document,
+    localStorage: {
+      getItem(k) { return store.has(k) ? store.get(k) : null; },
+      setItem(k, v) { store.set(k, String(v)); }
+    },
+    addEventListener() {}
+  };
+  const rootCode = fs.readFileSync(path.join(ROOT, '..', 'themeToggle.js'), 'utf8');
+  vm.runInContext(rootCode, vm.createContext({ window: windowObj, document, localStorage: windowObj.localStorage, RegExp, encodeURIComponent, decodeURIComponent }));
+  assert.equal(btn.textContent, '☀️');
+  assert.equal(btn.getAttribute('aria-label'), 'Switch to light theme');
+  document.dispatch('click', { target: btn, preventDefault() {} });
+  assert.equal(btn.textContent, '🌙');
+  assert.equal(btn.getAttribute('aria-label'), 'Switch to dark theme');
 });
 
 test('Octopath & Root pages: include responsive viewport meta and mobile + desktop-on-mobile CSS rules', () => {
@@ -143,7 +186,7 @@ test('Octopath & Root pages: enforce cross-page rail World link, uniform SVG sea
 
     assert.match(html, /<meta\s+name="theme-color"/i, `${file} missing meta theme-color`);
     assert.doesNotMatch(html, /[🔍🔎]/, `${file} must use uniform vector SVG search icon instead of mixed emojis`);
-    assert.match(html, /<svg[^>]*class="search-icon"[^>]*aria-hidden="true"/i, `${file} missing SVG .search-icon`);
+    assert.match(html, /<svg[^>]*class="search-icon"[^>]*stroke-linecap="round"[^>]*stroke-linejoin="round"[^>]*aria-hidden="true"|<svg[^>]*class="search-icon"[^>]*aria-hidden="true"[^>]*stroke-linecap="round"[^>]*stroke-linejoin="round"/i, `${file} .search-icon SVG must include stroke-linecap="round" stroke-linejoin="round"`);
     assert.match(html, /<button[^>]*clear-search-btn[^>]*type="button"|<button[^>]*type="button"[^>]*clear-search-btn/i, `${file} clear-search-btn must specify type="button"`);
 
     const railMatch = html.match(/<aside[^>]*class="[^"]*site-rail[^"]*"[\s\S]*?<\/aside>/i);
@@ -170,9 +213,19 @@ test('Octopath & Root pages: enforce cross-page rail World link, uniform SVG sea
   const shopHtml = fs.readFileSync(path.join(ROOT, 'shop.html'), 'utf8');
   assert.match(shopHtml, /id="shopMetricsBar"/, 'shop.html should use id="shopMetricsBar"');
   assert.doesNotMatch(shopHtml, /id="characterMetricsBar"/, 'shop.html must not duplicate characterMetricsBar ID');
+  assert.match(shopHtml, /id="detailModal"[^>]*aria-hidden="true"/i, 'shop.html #detailModal must initialize with aria-hidden="true"');
+
+  const shopAppJs = fs.readFileSync(path.join(ROOT, 'shopApp.js'), 'utf8');
+  assert.match(shopAppJs, /setAttribute\('aria-hidden',\s*'false'\)/, 'shopApp.js openModal must set aria-hidden="false"');
+  assert.match(shopAppJs, /setAttribute\('aria-hidden',\s*'true'\)/, 'shopApp.js closeModal must set aria-hidden="true"');
 
   const enemyHtml = fs.readFileSync(path.join(ROOT, 'enemy.html'), 'utf8');
   assert.match(enemyHtml, /id="enemyModal"[^>]*aria-hidden="true"/i, 'enemy.html modal should initialize with aria-hidden="true"');
+
+  for (const jsFile of ['app.js', 'characterApp.js', 'equipmentApp.js', 'enemyApp.js', 'shopApp.js', 'npcApp.js']) {
+    const js = fs.readFileSync(path.join(ROOT, jsFile), 'utf8');
+    assert.match(js, /addEventListener\('keydown'[\s\S]{0,180}e\.key === 'Escape'/, `${jsFile} must support Escape-to-clear on search input`);
+  }
 
   for (const jsFile of ['enemyApp.js', 'shopApp.js', 'npcApp.js']) {
     const js = fs.readFileSync(path.join(ROOT, jsFile), 'utf8');

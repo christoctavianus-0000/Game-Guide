@@ -198,6 +198,8 @@ interface BD2Utilities {
   openModal(contentHtml: string): void;
   closeModal(): void;
   initModal(): void;
+  initSearchClear(): void;
+  syncClearSearchBtn(input: HTMLInputElement | null, btn: HTMLElement | null): void;
 }
 
 interface Window {

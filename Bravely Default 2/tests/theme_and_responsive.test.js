@@ -182,9 +182,28 @@ describe('Theme, Accessibility & Responsive Layout Rules', () => {
       assert.ok(content.includes('id="modal-backdrop"'), `${page} must include modal dialog container`);
       assert.match(content, /<aside[^>]*class="[^"]*site-rail[^"]*"[\s\S]*?<a[^>]*href="\.\.\/index\.html"[^>]*aria-label="Back to World Index"/i, `${page} rail World link missing aria-label`);
       assert.match(content, /<img[^>]*class="hero-emblem"[^>]*width="56"\s+height="56"/i, `${page} hero-emblem must be uniform 56x56`);
-      assert.match(content, /<svg[^>]*class="search-icon"[^>]*aria-hidden="true"/i, `${page} search-icon SVG must set aria-hidden="true"`);
+      assert.match(content, /<svg[^>]*class="search-icon"[^>]*aria-hidden="true"[^>]*stroke-linecap="round"[^>]*stroke-linejoin="round"/i, `${page} search-icon SVG must include aria-hidden="true" and rounded stroke caps/joins`);
+      assert.match(content, /<button[^>]*type="button"[^>]*class="clear-search-btn"/i, `${page} must include .clear-search-btn button`);
       assert.match(content, /<footer\s+class="site-footer">/i, `${page} must include .site-footer`);
     }
+    assert.ok(css.includes('.clear-search-btn'), 'styles.css must style .clear-search-btn');
     assert.ok(css.includes('@media (hover: hover) and (pointer: fine)'), 'styles.css must gate hover transforms under fine-pointer media query');
+  });
+
+  test('BD2 utils.js supports Escape-to-clear and clear-search-btn sync, and all empty states expose Clear All Filters', () => {
+    const utilsJs = fs.readFileSync(path.join(BASE_DIR, 'utils.js'), 'utf-8');
+    assert.match(utilsJs, /initSearchClear/, 'utils.js must define initSearchClear');
+    assert.match(utilsJs, /keyEvent\.key === 'Escape'/, 'utils.js must handle Escape-to-clear on search inputs');
+    assert.match(utilsJs, /keyEvent\.stopPropagation\(\)/, 'utils.js must stopPropagation when clearing search on Escape');
+
+    for (const appFile of ['app.js', 'abilityApp.js', 'bndApp.js', 'enemyApp.js', 'equipmentApp.js', 'questApp.js', 'shopApp.js']) {
+      const js = fs.readFileSync(path.join(BASE_DIR, appFile), 'utf-8');
+      assert.match(js, /id="reset-empty-btn"/, `${appFile} empty state must include #reset-empty-btn Clear All Filters CTA`);
+    }
+
+    const env = createBd2ThemeTestEnv({ game_guide_theme: 'dark' });
+    assert.equal(env.themeBtn.innerHTML.includes('☀️'), true, 'BD2 dark mode must show sun icon (target light theme)');
+    env.document.dispatch('click', { target: env.themeBtn, preventDefault: () => {} });
+    assert.equal(env.themeBtn.innerHTML.includes('🌙'), true, 'BD2 light mode must show moon icon (target dark theme)');
   });
 });

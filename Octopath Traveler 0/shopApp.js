@@ -256,6 +256,7 @@
     if (elements.modalAmitySection) elements.modalAmitySection.style.display = 'none';
     if (elements.modal) {
       elements.modal.style.display = 'flex';
+      elements.modal.setAttribute('aria-hidden', 'false');
       if (document.body && document.body.style) document.body.style.overflow = 'hidden';
       var closeBtn = elements.modal.querySelector ? /** @type {HTMLElement|null} */ (elements.modal.querySelector('.modal-close-btn')) : null;
       if (closeBtn && typeof closeBtn.focus === 'function') closeBtn.focus();
@@ -263,7 +264,10 @@
   }
 
   function closeModal() {
-    if (elements.modal) elements.modal.style.display = 'none';
+    if (elements.modal) {
+      elements.modal.style.display = 'none';
+      elements.modal.setAttribute('aria-hidden', 'true');
+    }
     if (document.body && document.body.style) document.body.style.overflow = '';
     var toFocus = lastFocusedEl;
     lastFocusedEl = null;
@@ -309,6 +313,17 @@
           state.searchQuery = elements.searchInput.value.trim();
           renderChunks();
         }, 200);
+      });
+      elements.searchInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && elements.searchInput.value) {
+          e.preventDefault();
+          e.stopPropagation();
+          clearTimeout(searchDebounce);
+          elements.searchInput.value = '';
+          state.searchQuery = '';
+          syncClearSearchBtn();
+          renderChunks();
+        }
       });
     }
 

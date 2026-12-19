@@ -448,12 +448,12 @@
 
       let iconHtml = '';
       if (entry.icon) {
-        iconHtml = '<img src="' + entry.icon + '" alt="' + entry.label + '" class="subtype-chip-icon" />';
+        iconHtml = '<img src="' + escapeHtml(entry.icon) + '" alt="' + escapeHtml(entry.label) + '" class="subtype-chip-icon" />';
       } else if (entry.glyph) {
-        iconHtml = '<span>' + entry.glyph + '</span>';
+        iconHtml = '<span>' + escapeHtml(entry.glyph) + '</span>';
       }
 
-      chip.innerHTML = iconHtml + '<span>' + entry.label + '</span>';
+      chip.innerHTML = iconHtml + '<span>' + escapeHtml(entry.label) + '</span>';
       chip.addEventListener('click', function () {
         state.activeSubtype = entry.id;
         state.currentPage = 1;
@@ -817,6 +817,19 @@
         state.currentPage = 1;
         render();
       }, 150);
+    });
+
+    elements.equipSearchInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && elements.equipSearchInput.value) {
+        e.preventDefault();
+        e.stopPropagation();
+        clearTimeout(searchDebounce);
+        elements.equipSearchInput.value = '';
+        elements.clearSearchBtn.style.display = 'none';
+        state.searchQuery = '';
+        state.currentPage = 1;
+        render();
+      }
     });
 
     elements.clearSearchBtn.addEventListener('click', function () {

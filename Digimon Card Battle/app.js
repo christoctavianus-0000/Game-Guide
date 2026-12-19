@@ -7,6 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const tableBody = document.getElementById('cardTableBody');
   const searchInput = document.getElementById('cardSearch');
   const clearCardSearch = document.getElementById('clearCardSearch');
+  const resetCardFiltersBtn = document.getElementById('resetCardFilters');
   const levelFilter = document.getElementById('levelFilter');
   const cardSort = document.getElementById('cardSort');
   const sortDirection = document.getElementById('sortDirection');
@@ -152,7 +153,9 @@ document.addEventListener('DOMContentLoaded', () => {
     updateSortIndicators();
 
     if (filtered.length === 0) {
-          tableBody.innerHTML = `<tr><td colspan="12" style="text-align: center; padding: 3rem; color: var(--text-muted);">No cards found matching your criteria.</td></tr>`;
+      tableBody.innerHTML = `<tr><td colspan="12" style="text-align: center; padding: 3rem; color: var(--text-muted);"><p style="margin-bottom: 0.75rem;">No cards found matching your criteria.</p><button type="button" class="reset-filters-btn" id="resetEmptyCardFilters">Clear All Filters</button></td></tr>`;
+      const emptyReset = document.getElementById('resetEmptyCardFilters');
+      if (emptyReset) emptyReset.addEventListener('click', resetCardFilters);
       return;
     }
 
@@ -199,6 +202,22 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  function resetCardFilters() {
+    clearTimeout(searchDebounceTimer);
+    currentCategory = 'all';
+    currentSearch = '';
+    currentLevel = 'all';
+    sortKey = 'no';
+    sortDir = 1;
+    if (searchInput) searchInput.value = '';
+    if (levelFilter) levelFilter.value = 'all';
+    categoryTabs.forEach(t => {
+      t.classList.toggle('active', t.getAttribute('data-category') === 'all');
+    });
+    syncClearCardSearch();
+    renderTable();
+  }
+
   let searchDebounceTimer = null;
   // Search input
   searchInput.addEventListener('input', (e) => {
@@ -210,14 +229,31 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 150);
   });
 
+  searchInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && searchInput.value) {
+      e.preventDefault();
+      e.stopPropagation();
+      clearTimeout(searchDebounceTimer);
+      searchInput.value = '';
+      currentSearch = '';
+      syncClearCardSearch();
+      renderTable();
+    }
+  });
+
   if (clearCardSearch) {
     clearCardSearch.addEventListener('click', () => {
+      clearTimeout(searchDebounceTimer);
       searchInput.value = '';
       currentSearch = '';
       syncClearCardSearch();
       renderTable();
       searchInput.focus();
     });
+  }
+
+  if (resetCardFiltersBtn) {
+    resetCardFiltersBtn.addEventListener('click', resetCardFilters);
   }
 
   // Level filter

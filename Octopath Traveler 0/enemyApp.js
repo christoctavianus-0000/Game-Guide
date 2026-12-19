@@ -351,8 +351,8 @@
       const statusClass = isWeak ? 'is-weak' : 'not-weak';
       const title = isWeak ? `${type.name}: Weakness` : `${type.name}: Not Weak`;
       return `
-        <span class="enemy-atk-icon ${statusClass}" title="${title}">
-          <img src="${type.icon}" alt="${type.name}" loading="lazy" />
+        <span class="enemy-atk-icon ${statusClass}" title="${escapeHtml(title)}">
+          <img src="${escapeHtml(type.icon)}" alt="${escapeHtml(type.name)}" loading="lazy" />
         </span>
       `;
     }).join('');
@@ -637,6 +637,17 @@
       syncClearSearchBtn();
       state.searchQuery = elements.enemySearchInput.value.trim().toLowerCase();
       renderChunks();
+    });
+
+    elements.enemySearchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && elements.enemySearchInput.value) {
+        e.preventDefault();
+        e.stopPropagation();
+        elements.enemySearchInput.value = '';
+        state.searchQuery = '';
+        syncClearSearchBtn();
+        renderChunks();
+      }
     });
 
     elements.enemyAreaFilter.addEventListener('change', () => {

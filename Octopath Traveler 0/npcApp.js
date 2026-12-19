@@ -606,6 +606,17 @@
           renderChunks();
         }, 200);
       });
+      el.searchInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && el.searchInput.value) {
+          e.preventDefault();
+          e.stopPropagation();
+          clearTimeout(searchTimer);
+          el.searchInput.value = '';
+          state.searchQuery = '';
+          syncClearSearchBtn();
+          renderChunks();
+        }
+      });
     }
     if (el.clearSearchBtn) {
       el.clearSearchBtn.addEventListener('click', function () {
